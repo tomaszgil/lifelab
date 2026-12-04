@@ -13,15 +13,16 @@ export function validate(e){
  if(!Array.isArray(e.days)||!e.days.length||e.days.some(d=>!Number.isInteger(d)||d<0||d>6))throw Error('Choose at least one weekday.');
  if(!Number.isInteger(e.cycle)||e.cycle<1||e.cycle>12||!Array.isArray(e.weeks)||!e.weeks.length||e.weeks.some(w=>!Number.isInteger(w)||w<1||w>e.cycle))throw Error('Choose valid active weeks (1–12).');
  if(e.mode==='fixed'){if(!Array.isArray(e.times)||!e.times.length||e.times.length>24)throw Error('Choose 1–24 times.');e.times.forEach(minute);}
- else if(e.mode==='random'){const a=minute(e.from),b=minute(e.to);if(b<a||!Number.isInteger(e.count)||e.count<1||e.count>24||!Number.isInteger(e.gap)||e.gap<1||e.gap>720||(e.count-1)*e.gap>b-a)throw Error('Random window cannot fit that many prompts with that gap.');}else throw Error('Choose a timing mode.');
- if(!Array.isArray(e.prompts)||!e.prompts.length||e.prompts.length>100||e.prompts.some(p=>typeof p!=='string'||!p.trim()||p.length>500))throw Error('Enter 1–100 prompts, max 500 characters each.');
+ else if(e.mode==='random'){const a=minute(e.from),b=minute(e.to);if(b<a||!Number.isInteger(e.count)||e.count<1||e.count>24||!Number.isInteger(e.gap)||e.gap<1||e.gap>720||(e.count-1)*e.gap>b-a)throw Error('Random window cannot fit that many reminders with that gap.');}else throw Error('Choose a timing mode.');
+ if(e.description!==undefined&&(typeof e.description!=='string'||e.description.length>500))throw Error('Use up to 500 characters for the description.');
  return e;
 }
 export function plan(e,date,day){
  if(!e.enabled||date<e.start||(e.end&&date>e.end)||!e.days.includes(day))return [];
  const week=Math.floor((dateNum(date)-dateNum(e.start))/7)%e.cycle+1;if(!e.weeks.includes(week))return [];
- const random=rng(e.id+':'+date);let times;
+ let times;
  if(e.mode==='fixed')times=[...new Set(e.times.map(minute))].sort((a,b)=>a-b);
- else {const a=minute(e.from),b=minute(e.to),space=b-a-(e.count-1)*e.gap;const offsets=Array.from({length:e.count},()=>random(space+1)).sort((a,b)=>a-b);times=offsets.map((v,i)=>a+v+i*e.gap);}
- return times.map(m=>({id:`${e.id}:${date}:${m}`,experimentId:e.id,title:e.title,body:e.prompts[random(e.prompts.length)],minute:m,time:timeLabel(m),date}));
+ else {const random=rng(e.id+':'+date),a=minute(e.from),b=minute(e.to),space=b-a-(e.count-1)*e.gap;const offsets=Array.from({length:e.count},()=>random(space+1)).sort((a,b)=>a-b);times=offsets.map((v,i)=>a+v+i*e.gap);}
+ const body=e.description?.trim()||'';
+ return times.map(m=>({id:`${e.id}:${date}:${m}`,experimentId:e.id,title:e.title,body,minute:m,time:timeLabel(m),date}));
 }

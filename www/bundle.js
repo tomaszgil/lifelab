@@ -885,24 +885,24 @@ function validate(e) {
     e.times.forEach(minute);
   } else if (e.mode === "random") {
     const a = minute(e.from), b = minute(e.to);
-    if (b < a || !Number.isInteger(e.count) || e.count < 1 || e.count > 24 || !Number.isInteger(e.gap) || e.gap < 1 || e.gap > 720 || (e.count - 1) * e.gap > b - a) throw Error("Random window cannot fit that many prompts with that gap.");
+    if (b < a || !Number.isInteger(e.count) || e.count < 1 || e.count > 24 || !Number.isInteger(e.gap) || e.gap < 1 || e.gap > 720 || (e.count - 1) * e.gap > b - a) throw Error("Random window cannot fit that many reminders with that gap.");
   } else throw Error("Choose a timing mode.");
-  if (!Array.isArray(e.prompts) || !e.prompts.length || e.prompts.length > 100 || e.prompts.some((p) => typeof p !== "string" || !p.trim() || p.length > 500)) throw Error("Enter 1\u2013100 prompts, max 500 characters each.");
+  if (e.description !== void 0 && (typeof e.description !== "string" || e.description.length > 500)) throw Error("Use up to 500 characters for the description.");
   return e;
 }
 function plan(e, date, day) {
   if (!e.enabled || date < e.start || e.end && date > e.end || !e.days.includes(day)) return [];
   const week = Math.floor((dateNum(date) - dateNum(e.start)) / 7) % e.cycle + 1;
   if (!e.weeks.includes(week)) return [];
-  const random = rng(e.id + ":" + date);
   let times;
   if (e.mode === "fixed") times = [...new Set(e.times.map(minute))].sort((a, b) => a - b);
   else {
-    const a = minute(e.from), b = minute(e.to), space = b - a - (e.count - 1) * e.gap;
+    const random = rng(e.id + ":" + date), a = minute(e.from), b = minute(e.to), space = b - a - (e.count - 1) * e.gap;
     const offsets = Array.from({ length: e.count }, () => random(space + 1)).sort((a2, b2) => a2 - b2);
     times = offsets.map((v, i) => a + v + i * e.gap);
   }
-  return times.map((m) => ({ id: `${e.id}:${date}:${m}`, experimentId: e.id, title: e.title, body: e.prompts[random(e.prompts.length)], minute: m, time: timeLabel(m), date }));
+  const body = e.description?.trim() || "";
+  return times.map((m) => ({ id: `${e.id}:${date}:${m}`, experimentId: e.id, title: e.title, body, minute: m, time: timeLabel(m), date }));
 }
 
 // www/notifications.js
@@ -997,9 +997,17 @@ async function notificationStatus() {
 
 // www/storage.js
 var KEY = "lifelab-local-v2";
+function normalizeExperiment({ prompts, ...experiment }) {
+  if (experiment.description === void 0) {
+    experiment.description = (Array.isArray(prompts) ? prompts[0] : void 0) ?? "";
+  }
+  return experiment;
+}
 async function load() {
   const raw = Capacitor.isNativePlatform() ? (await Preferences.get({ key: KEY })).value : localStorage.getItem(KEY);
-  return raw ? JSON.parse(raw) : { zone: "Europe/Warsaw", experiments: [], history: [], notifications: false };
+  if (!raw) return { zone: "Europe/Warsaw", experiments: [], history: [], notifications: false };
+  const db = JSON.parse(raw);
+  return { ...db, experiments: db.experiments.map(normalizeExperiment) };
 }
 async function save(db) {
   const value = JSON.stringify(db);
@@ -1023,7 +1031,7 @@ async function handle(path, method, data) {
     localParts(/* @__PURE__ */ new Date(), data.zone);
     db.zone = data.zone;
   } else if (path === "experiments") {
-    const e = validate({ ...data, id: data.id || crypto.randomUUID() });
+    const e = validate(normalizeExperiment({ ...data, id: data.id || crypto.randomUUID() }));
     const idx = db.experiments.findIndex((x) => x.id === e.id);
     if (idx < 0) db.experiments.push(e);
     else db.experiments[idx] = e;
@@ -1042,7 +1050,7 @@ async function handle(path, method, data) {
     localParts(/* @__PURE__ */ new Date(), data.zone);
     const experiments = data.experiments.map((e) => {
       if (typeof e.id !== "string" || !e.id || e.id.includes(":")) throw Error("Invalid experiment ID");
-      return validate(e);
+      return validate(normalizeExperiment(e));
     });
     const history2 = data.history.map((h) => {
       if (typeof h.id !== "string" || typeof h.title !== "string" || typeof h.body !== "string" || typeof h.date !== "string" || typeof h.time !== "string" || !["done", "skipped", "sent", "failed"].includes(h.status)) throw Error("Invalid history");
@@ -1102,7 +1110,8 @@ function render() {
   today.replaceChildren();
   for (const p of state.plan) {
     const row = elem("div", void 0, "item"), info = elem("div"), h = state.history.find((x) => x.id === p.id);
-    info.append(elem("span", p.time, "time"), elem("h3", p.title), elem("p", p.body));
+    info.append(elem("span", p.time, "time"), elem("h3", p.title));
+    if (p.body) info.append(elem("p", p.body, "description"));
     if (h) info.append(elem("span", h.status, "pill"));
     row.append(info);
     if (!h || !["done", "skipped"].includes(h.status)) {
@@ -1112,7 +1121,7 @@ function render() {
     }
     today.append(row);
   }
-  if (!state.plan.length) today.append(empty("No prompts planned today. Create an experiment to begin."));
+  if (!state.plan.length) today.append(empty("No reminders planned today. Create an experiment to begin."));
   const lib = $("experimentList");
   lib.replaceChildren();
   for (const e of state.experiments) {
@@ -1139,7 +1148,9 @@ function render() {
     track.setAttribute("aria-hidden", "true");
     toggle.append(input, track);
     header.append(elem("h3", e.title), toggle);
-    info.append(header, elem("p", e.mode === "fixed" ? e.times.join(" \xB7 ") : `${e.count} random prompts \xB7 ${e.from}\u2013${e.to}`), elem("p", `Weeks ${e.weeks.join(", ")} of ${e.cycle} \xB7 starts ${e.start}`, "muted"), elem("span", e.enabled ? "Enabled" : "Paused", e.enabled ? "pill status-enabled" : "pill status-paused"));
+    info.append(header);
+    if (e.description?.trim()) info.append(elem("p", e.description, "description"));
+    info.append(elem("p", e.mode === "fixed" ? e.times.join(" \xB7 ") : `${e.count} random reminders \xB7 ${e.from}\u2013${e.to}`), elem("p", `Weeks ${e.weeks.join(", ")} of ${e.cycle} \xB7 starts ${e.start}`, "muted"), elem("span", e.enabled ? "Enabled" : "Paused", e.enabled ? "pill status-enabled" : "pill status-paused"));
     const a = elem("div", void 0, "buttons");
     a.append(btn("Edit", () => edit(e)), btn("Delete", async () => {
       if (confirm(`Delete ${e.title}?`)) {
@@ -1151,18 +1162,6 @@ function render() {
     lib.append(row);
   }
   if (!state.experiments.length) lib.append(empty("Your experiment library is empty."));
-  const hist = $("historyList");
-  hist.replaceChildren();
-  for (const h of state.history) {
-    const row = elem("div", void 0, "item"), info = elem("div");
-    info.append(elem("h3", h.title), elem("p", h.body), elem("p", `${h.date} \xB7 ${h.time} \xB7 ${h.status}`, "muted"));
-    row.append(info);
-    const a = elem("div", void 0, "buttons");
-    a.append(btn("Done", () => mark(h.id, "done"), "secondary"), btn("Skip", () => mark(h.id, "skipped")));
-    row.append(a);
-    hist.append(row);
-  }
-  if (!state.history.length) hist.append(empty("Your completed and skipped prompts will appear here."));
 }
 async function mark(id, status) {
   await request("history", "POST", { id, status });
@@ -1255,7 +1254,7 @@ function edit(e, restore = false) {
   $("editHeading").textContent = e ? "Edit experiment" : "New experiment";
   $("eid").value = e?.id || "";
   $("title").value = e?.title || "";
-  $("prompts").value = e?.prompts.join("\n") || "";
+  $("description").value = e?.description || "";
   $("mode").value = e?.mode || "fixed";
   renderTimes(e?.times?.length ? e.times : ["08:00"]);
   $("from").value = e?.from || "09:00";
@@ -1279,7 +1278,7 @@ $("newExperiment").onclick = $("newToday").onclick = () => edit();
 $("closeEditor").onclick = $("cancelEditor").onclick = closeEditor;
 $("editorForm").onsubmit = async (ev) => {
   ev.preventDefault();
-  const data = { id: $("eid").value || void 0, title: $("title").value.trim(), prompts: $("prompts").value.split("\n").map((x) => x.trim()).filter(Boolean), mode: $("mode").value, times: timeValues(), from: $("from").value, to: $("to").value, count: Number($("count").value), gap: Number($("gap").value), start: $("start").value, end: $("end").value, cycle: Number($("cycle").value), weeks: selected("weeks"), days: selected("days"), enabled: $("enabled").checked };
+  const data = { id: $("eid").value || void 0, title: $("title").value.trim(), description: $("description").value.trim(), mode: $("mode").value, times: timeValues(), from: $("from").value, to: $("to").value, count: Number($("count").value), gap: Number($("gap").value), start: $("start").value, end: $("end").value, cycle: Number($("cycle").value), weeks: selected("weeks"), days: selected("days"), enabled: $("enabled").checked };
   try {
     await request("experiments", "POST", data);
     closeEditor();
