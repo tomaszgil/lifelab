@@ -1,1 +1,175 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#233b32"><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon-192.png"><link rel="stylesheet" href="./style.css"><title>LifeLab — Life experiments</title></head><body><main><header><div><span class="eyebrow">A LITTLE BETTER, BY EXPERIMENT</span><h1 class="brand"><img src="./logo.svg" width="40" height="40" alt="">LifeLab<span>.</span></h1></div><button id="install" class="ghost" hidden>Install app</button></header><div id="app" hidden><div class="notice" id="previewNotice">Interactive browser preview · native notifications require the Android app.</div><section class="hero"><span class="eyebrow">YOUR EXPERIMENTS · <span id="date"></span></span><h2>Stay curious.</h2><p>Try something. Notice what changes.</p><div class="stats"><div><strong id="activeCount">0</strong><small>Active protocols</small></div><div><strong id="plannedCount">0</strong><small>Reminders today</small></div><div><strong id="doneCount">0</strong><small>Completed today</small></div></div></section><nav aria-label="Views"><button data-tab="today" class="selected">Today</button><button data-tab="experiments">Experiments</button><button data-tab="settings">Settings</button></nav><div id="offline" class="notice" hidden>Offline — showing the last synced plan. Reconnect to make changes.</div><section id="today" class="tab"><div class="section-head"><div><span class="eyebrow">DAILY PLAN</span><h2>Today's reminders</h2></div><button id="refresh" class="ghost">Refresh</button></div><div id="todayList"></div><button id="newToday" class="wide">+ New experiment</button></section><section id="experiments" class="tab" hidden><div class="section-head"><div><span class="eyebrow">YOUR LIBRARY</span><h2>Experiments</h2></div><button id="newExperiment">+ New</button></div><div id="experimentList"></div></section><section id="settings" class="tab" hidden><h2>Settings</h2><div class="panel"><h3>Local Android reminders</h3><p id="pushStatus">Checking…</p><div class="buttons"><button id="enablePush">Enable reminders</button><button id="testPush" class="secondary">Test in 10 seconds</button><button id="disablePush" class="ghost">Disable on this phone</button></div><p class="muted">On Android, reminders are scheduled by the system and work with the app closed. This browser preview cannot deliver background reminders. Open LifeLab at least monthly to refresh its next 60 days of reminders (up to 450 reminders).</p></div><div class="panel"><h3>Time zone</h3><form id="zoneForm"><label>IANA time zone<input id="zone" required placeholder="Europe/Warsaw"></label><button>Save time zone</button></form></div><div class="panel"><h3>Local data & backups</h3><button id="export" class="secondary">Export experiments & history</button><label>Restore a backup<input id="import" type="file" accept="application/json,.json"></label><p class="muted">Stored only on this device. Uninstalling the app or clearing its data removes your records. Export a backup regularly.</p></div></section></div><section id="editor" aria-labelledby="editHeading" hidden><form id="editorForm"><button type="button" class="ghost" id="closeEditor">← Back</button><div class="section-head"><h2 id="editHeading" tabindex="-1">New experiment</h2></div><input type="hidden" id="eid"><label>Name<input id="title" maxlength="100" required placeholder="e.g. Notice the present moment"></label><label>Description (optional)<textarea id="description" rows="4" maxlength="500"></textarea></label><label>Timing<select id="mode"><option value="fixed">Fixed times</option><option value="random">Random times in a window</option></select></label><div id="fixedFields"><fieldset><legend>Reminder times</legend><div id="times"></div><button type="button" id="addTime" class="secondary">+ Add time</button><small>Choose up to 24 reminder times.</small></fieldset></div><div id="randomFields" hidden><div class="two"><label>From<input id="from" type="time" value="09:00"></label><label>Until<input id="to" type="time" value="19:00"></label></div><div class="two"><label>Reminders per day<input type="number" id="count" min="1" max="24" value="3"></label><label>Minimum gap (min)<input type="number" id="gap" min="1" max="720" value="60"></label></div></div><fieldset><legend>Days of the week</legend><div id="days" class="chips"></div></fieldset><div class="two"><label>Start date<input type="date" id="start" required></label><label>End date (optional)<input type="date" id="end"></label></div><label>Rotation length (weeks)<input id="cycle" type="number" min="1" max="12" value="1"></label><fieldset><legend>Active weeks in cycle</legend><div id="weeks" class="chips"></div><small>Week 1 begins on the start date; each phase lasts seven days.</small></fieldset><label class="switch-row"><span>Experiment enabled</span><input type="checkbox" role="switch" id="enabled" checked><span class="switch-track" aria-hidden="true"></span></label><p id="editError" role="alert"></p><div class="buttons"><button type="submit">Save experiment</button><button type="button" class="ghost" id="cancelEditor">Cancel</button></div></form></section><p id="status" role="status" aria-live="polite"></p><footer>LifeLab · Personal experiments, not permanent obligations.</footer></main><script type="module" src="./bundle.js"></script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#131313">
+  <meta name="color-scheme" content="dark">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icon-192.png">
+  <link rel="stylesheet" href="./style.css?v=2">
+  <title>LifeLab</title>
+</head>
+<body>
+  <main>
+    <div id="app" class="workspace" hidden>
+      <header class="workspace-header">
+        <div class="workspace-bar">
+          <div class="brand"><span class="brand-mark" aria-hidden="true"></span><span>LifeLab</span></div>
+          <div class="header-actions">
+            <button id="install" class="ghost" hidden>Install app</button>
+          </div>
+        </div>
+      </header>
+
+      <section id="today" class="tab" aria-labelledby="todayTitle">
+        <h1 id="todayTitle" class="page-title">Today</h1>
+        <div class="list-toolbar">
+          <div class="list-filters" role="group" aria-label="Reminder view">
+            <button type="button" data-filter="all" aria-pressed="true" aria-controls="todayList">All</button>
+            <button type="button" data-filter="scheduled" aria-pressed="false" aria-controls="todayList">Scheduled</button>
+            <button type="button" data-filter="logged" aria-pressed="false" aria-controls="todayList">Logged</button>
+          </div>
+          <div class="list-date-controls">
+            <time id="date"></time>
+            <button id="refresh" class="ghost icon-button" aria-label="Refresh reminders" title="Refresh reminders"><span class="icon icon-refresh" aria-hidden="true"></span></button>
+          </div>
+        </div>
+        <div id="todayList"></div>
+      </section>
+
+      <section id="experiments" class="tab" aria-labelledby="experimentsTitle" hidden>
+        <h1 id="experimentsTitle" class="page-title">Experiments</h1>
+        <div class="list-toolbar">
+          <div class="list-filters" role="group" aria-label="Experiment view">
+            <button type="button" data-filter="all" aria-pressed="true" aria-controls="experimentList">All</button>
+            <button type="button" data-filter="active" aria-pressed="false" aria-controls="experimentList">Active</button>
+            <button type="button" data-filter="paused" aria-pressed="false" aria-controls="experimentList">Paused</button>
+          </div>
+        </div>
+        <div id="experimentList"></div>
+      </section>
+
+      <section id="settings" class="tab" aria-labelledby="settingsTitle" hidden>
+        <h1 id="settingsTitle" class="page-title">Settings</h1>
+        <div class="settings-list">
+          <section class="settings-group">
+            <h3 class="group-heading">Reminders</h3>
+            <div class="group-content">
+              <p id="pushStatus"></p>
+              <div class="buttons" id="pushControls">
+                <button id="enablePush" class="secondary">Enable reminders</button>
+                <button id="testPush" class="ghost">Send test</button>
+                <button id="disablePush" class="ghost">Disable on this phone</button>
+              </div>
+              <p id="pushHelp" class="muted" hidden>Open LifeLab at least monthly to refresh the next 60 days of reminders, up to 450 at a time.</p>
+            </div>
+          </section>
+          <section class="settings-group">
+            <h3 class="group-heading">Time zone</h3>
+            <div class="group-content">
+              <form id="zoneForm">
+                <label for="zone">IANA time zone</label>
+                <div class="field-action"><input id="zone" required placeholder="Europe/Warsaw"><button class="secondary">Save time zone</button></div>
+              </form>
+            </div>
+          </section>
+          <section class="settings-group">
+            <h3 class="group-heading">Data and backups</h3>
+            <div class="group-content">
+              <p class="muted">Experiments and history are stored on this device. Export a backup before uninstalling or clearing app data.</p>
+              <div class="buttons">
+                <button id="export" class="secondary">Export backup</button>
+                <button id="restore" class="ghost">Restore backup</button>
+                <input id="import" type="file" accept="application/json,.json" hidden>
+              </div>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <div class="workspace-controls">
+        <button type="button" id="compose"><span class="icon icon-plus" aria-hidden="true"></span>Create experiment</button>
+        <nav class="workspace-dock" aria-label="Workspace">
+          <button data-tab="today" aria-current="page"><span class="icon icon-calendar" aria-hidden="true"></span>Today</button>
+          <button data-tab="experiments"><span class="icon icon-flask" aria-hidden="true"></span>Experiments</button>
+          <button data-tab="settings"><span class="icon icon-settings" aria-hidden="true"></span>Settings</button>
+        </nav>
+      </div>
+    </div>
+
+    <dialog id="editor" aria-labelledby="editHeading">
+      <form id="editorForm" novalidate>
+        <input type="hidden" id="eid">
+        <header class="editor-header">
+          <h1 id="editHeading" tabindex="-1">New experiment</h1>
+          <button type="button" class="ghost icon-button" id="closeEditor" aria-label="Close editor"><span class="icon icon-close" aria-hidden="true"></span></button>
+        </header>
+        <div class="editor-details">
+          <label class="sr-only" for="title">Name</label>
+          <input id="title" maxlength="100" required placeholder="Experiment name">
+          <label class="sr-only" for="description">Description (optional)</label>
+          <textarea id="description" rows="2" maxlength="500" placeholder="Add a description…"></textarea>
+        </div>
+
+        <div class="editor-options" aria-label="Experiment options">
+          <button type="button" class="secondary option-chip" id="toggleSchedule" aria-controls="scheduleFields" aria-expanded="false"><span class="icon icon-clock" aria-hidden="true"></span>Schedule<span class="icon icon-chevron" aria-hidden="true"></span></button>
+          <button type="button" class="secondary option-chip" id="toggleRotation" aria-controls="rotationFields" aria-expanded="false"><span class="icon icon-refresh" aria-hidden="true"></span>Rotation<span class="icon icon-chevron" aria-hidden="true"></span></button>
+          <label class="switch-row editor-switch">
+            <input type="checkbox" role="switch" id="enabled" checked><span class="switch-track" aria-hidden="true"></span><span>Enabled</span>
+          </label>
+        </div>
+
+        <section id="scheduleFields" class="form-group" aria-labelledby="toggleSchedule" hidden>
+          <div>
+            <label class="editor-section-title" for="mode">Timing</label>
+            <select id="mode"><option value="fixed">Fixed times</option><option value="random">Random window</option></select>
+            <div id="fixedFields" role="group" aria-labelledby="reminderTimes">
+              <div class="field-heading">
+                <h2 id="reminderTimes">Reminder times</h2>
+                <button type="button" id="addTime" class="ghost"><span class="icon icon-plus" aria-hidden="true"></span>Add time</button>
+              </div>
+              <div id="times"></div>
+            </div>
+            <div id="randomFields" hidden>
+              <div class="two"><label>From<input id="from" type="time" value="09:00" required></label><label>Until<input id="to" type="time" value="19:00" required></label></div>
+              <div class="two"><label>Reminders per day<input type="number" id="count" min="1" max="24" value="3" required></label><label>Minimum gap (min)<input type="number" id="gap" min="1" max="720" value="60" required></label></div>
+            </div>
+          </div>
+          <fieldset>
+            <legend class="editor-section-title">Days of the week</legend>
+            <div id="days" class="chips"></div>
+          </fieldset>
+          <div role="group" aria-labelledby="dateRangeTitle">
+            <h2 id="dateRangeTitle" class="editor-section-title">Date range</h2>
+            <div class="two date-fields">
+              <label>Start date<input type="date" id="start" required></label>
+              <label>End date <span class="optional">(optional)</span><input type="date" id="end"></label>
+            </div>
+          </div>
+        </section>
+
+        <section id="rotationFields" class="form-group" aria-labelledby="toggleRotation" hidden>
+          <div>
+            <label class="editor-section-title" for="cycle">Cycle length (weeks)</label>
+            <input id="cycle" type="number" min="1" max="12" value="1" required>
+          </div>
+          <fieldset>
+            <legend class="editor-section-title">Active weeks in cycle</legend>
+            <div id="weeks" class="chips"></div>
+            <small>Week 1 begins on the start date. Each phase lasts seven days.</small>
+          </fieldset>
+        </section>
+        <p id="editError" role="alert"></p>
+        <div class="editor-actions">
+          <button type="button" class="secondary icon-button destructive" id="deleteExperiment" aria-label="Delete experiment" title="Delete experiment" hidden><span class="icon icon-trash" aria-hidden="true"></span></button>
+          <span id="editorSaveStatus" role="status" hidden></span>
+          <button type="submit" class="primary" id="saveExperiment">Create experiment</button>
+        </div>
+      </form>
+    </dialog>
+    <p id="status" role="status" aria-live="polite"></p>
+  </main>
+  <script type="module" src="./bundle.js?v=10"></script>
+</body>
+</html>
