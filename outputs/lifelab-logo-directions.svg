@@ -1,0 +1,155 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="1140" viewBox="0 0 1440 1140" role="img" aria-labelledby="title description">
+<title id="title">LifeLab logo directions</title>
+<desc id="description">Twenty numbered geometric symbols for LifeLab, with full-size and app-icon previews.</desc>
+<rect width="1440" height="1140" fill="#eaece5"/>
+<g font-family="Helvetica Neue, Helvetica, sans-serif">
+<text x="54" y="77" font-size="54" font-weight="700" letter-spacing="-2.7" fill="#203b32">LifeLab</text>
+<text x="267" y="75" font-size="40" font-weight="400" letter-spacing="-1.7" fill="#53645a">Logo directions</text>
+<text x="1386" y="74" text-anchor="end" font-size="17" font-weight="500" fill="#53645a">20 concepts</text>
+<path d="M54 101H1386" stroke="#bac4ba"/>
+<text x="54" y="141" font-size="20" font-weight="650" fill="#203b32">Layered forms</text>
+<g id="concept-01" aria-label="01 Strata" transform="translate(54 156)">
+<rect width="252" height="183" rx="14" fill="#f9faf5"/>
+<g id="mark-01" transform="translate(78 24)" color="#203b32"><path d="M48 9 89 30 48 51 7 30Z M7 39 48 60 89 39V50L48 71 7 50Z M7 59 48 80 89 59V70L48 91 7 70Z" fill="currentColor" fill-rule="evenodd"/></g>
+<rect x="203" y="13" width="35" height="35" rx="9" fill="#203b32"/>
+<g transform="translate(208 18) scale(.26)" color="#f9faf5"><path d="M48 9 89 30 48 51 7 30Z M7 39 48 60 89 39V50L48 71 7 50Z M7 59 48 80 89 59V70L48 91 7 70Z" fill="currentColor" fill-rule="evenodd"/></g>
+<path d="M17 136H235" stroke="#dfe4dc"/><text x="17" y="163" font-size="14" font-weight="500" fill="#58695f">01</text>
+<text x="47" y="164" font-size="19" font-weight="600" letter-spacing="-.26" fill="#203b32">Strata</text></g>
+<g id="concept-02" aria-label="02 Folio" transform="translate(324 156)">
+<rect width="252" height="183" rx="14" fill="#f9faf5"/>
+<g id="mark-02" transform="translate(78 24)" color="#203b32"><path d="M12 25 64 10 84 23 32 39 32 75 12 62Z M40 45 84 32V62L40 86Z" fill="currentColor" fill-rule="evenodd"/></g>
+<rect x="203" y="13" width="35" height="35" rx="9" fill="#203b32"/>
+<g transform="translate(208 18) scale(.26)" color="#f9faf5"><path d="M12 25 64 10 84 23 32 39 32 75 12 62Z M40 45 84 32V62L40 86Z" fill="currentColor" fill-rule="evenodd"/></g>
+<path d="M17 136H235" stroke="#dfe4dc"/><text x="17" y="163" font-size="14" font-weight="500" fill="#58695f">02</text>
+<text x="47" y="164" font-size="19" font-weight="600" letter-spacing="-.26" fill="#203b32">Folio</text></g>
+<g id="concept-03" aria-label="03 Offset" transform="translate(594 156)">
+<rect width="252" height="183" rx="14" fill="#f9faf5"/>
+<g id="mark-03" transform="translate(78 24)" color="#203b32"><path d="M30 11H79Q84 11 84 16V65H72V23H30Z M17 33H61Q65 33 65 37V81Q65 85 61 85H17Q13 85 13 81V37Q13 33 17 33Z" fill="currentColor" fill-rule="evenodd"/></g>
+<rect x="203" y="13" width="35" height="35" rx="9" fill="#203b32"/>
+<g transform="translate(208 18) scale(.26)" color="#f9faf5"><path d="M30 11H79Q84 11 84 16V65H72V23H30Z M17 33H61Q65 33 65 37V81Q65 85 61 85H17Q13 85 13 81V37Q13 33 17 33Z" fill="currentColor" fill-rule="evenodd"/></g>
+<path d="M17 136H235" stroke="#dfe4dc"/><text x="17" y="163" font-size="14" font-weight="500" fill="#58695f">03</text>
+<text x="47" y="164" font-size="19" font-weight="600" letter-spacing="-.26" fill="#203b32">Offset</text></g>
+<g id="concept-04" aria-label="04 Contour" transform="translate(864 156)">
+<rect width="252" height="183" rx="14" fill="#f9faf5"/>
+<g id="mark-04" transform="translate(78 24)" color="#203b32"><path d="M10 72 41 72Q46 72 50 68L83 36 M10 53H35Q40 53 44 49L71 22 M10 34H30Q35 34 39 30L58 11" fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></g>
+<rect x="203" y="13" width="35" height="35" rx="9" fill="#203b32"/>
+<g transform="translate(208 18) scale(.26)" color="#f9faf5"><path d="M10 72 41 72Q46 72 50 68L83 36 M10 53H35Q40 53 44 49L71 22 M10 34H30Q35 34 39 30L58 11" fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></g>
+<path d="M17 136H235" stroke="#dfe4dc"/><text x="17" y="163" font-size="14" font-weight="500" fill="#58695f">04</text>
+<text x="47" y="164" font-size="19" font-weight="600" letter-spacing="-.26" fill="#203b32">Contour</text></g>
+<g id="concept-05" aria-label="05 Canopy" transform="translate(1134 156)">
+<rect width="252" height="183" rx="14" fill="#f9faf5"/>
+<g id="mark-05" transform="translate(78 24)" color="#203b32"><path d="M9 49A39 39 0 0 1 87 49H74A26 26 0 0 0 22 49Z M9 57H87L80 69H16Z M22 77H74L63 88H33Z" fill="currentColor" fill-rule="evenodd"/></g>
+<rect x="203" y="13" width="35" height="35" rx="9" fill="#203b32"/>
+<g transform="translate(208 18) scale(.26)" color="#f9faf5"><path d="M9 49A39 39 0 0 1 87 49H74A26 26 0 0 0 22 49Z M9 57H87L80 69H16Z M22 77H74L63 88H33Z" fill="currentColor" fill-rule="evenodd"/></g>
+<path d="M17 136H235" stroke="#dfe4dc"/><text x="17" y="163" font-size="14" font-weight="500" fill="#58695f">05</text>
+<text x="47" y="164" font-size="19" font-weight="600" letter-spacing="-.26" fill="#203b32">Canopy</text></g>
+<text x="54" y="386" font-size="20" font-weight="650" fill="#203b32">Upward motion</text>
+<g id="concept-06" aria-label="06 Step" transform="translate(54 401)">
+<rect width="252" height="183" rx="14" fill="#f9faf5"/>
+<g id="mark-06" transform="translate(78 24)" color="#203b32"><path d="M13 57H34V36H55V15H83V38H63V59H42V81H13Z" fill="currentColor" fill-rule="evenodd"/></g>
+<rect x="203" y="13" width="35" height="35" rx="9" fill="#203b32"/>
+<g transform="translate(208 18) scale(.26)" color="#f9faf5"><path d="M13 57H34V36H55V15H83V38H63V59H42V81H13Z" fill="currentColor" fill-rule="evenodd"/></g>
+<path d="M17 136H235" stroke="#dfe4dc"/><text x="17" y="163" font-size="14" font-weight="500" fill="#58695f">06</text>
+<text x="47" y="164" font-size="19" font-weight="600" letter-spacing="-.26" fill="#203b32">Step</text></g>
+<g id="concept-07" aria-label="07 Incline" transform="translate(324 401)">
+<rect width="252" height="183" rx="14" fill="#f9faf5"/>
+<g id="mark-07" transform="translate(78 24)" color="#203b32"><path d="M9 63 59 14H80L31 63Z M34 71 84 22V42L55 71Z M60 80 84 56V76L80 80Z" fill="currentColor" fill-rule="evenodd"/></g>
+<rect x="203" y="13" width="35" height="35" rx="9" fill="#203b32"/>
+<g transform="translate(208 18) scale(.26)" color="#f9faf5"><path d="M9 63 59 14H80L31 63Z M34 71 84 22V42L55 71Z M60 80 84 56V76L80 80Z" fill="currentColor" fill-rule="evenodd"/></g>
+<path d="M17 136H235" stroke="#dfe4dc"/><text x="17" y="163" font-size="14" font-weight="500" fill="#58695f">07</text>
+<text x="47" y="164" font-size="19" font-weight="600" letter-spacing="-.26" fill="#203b32">Incline</text></g>
+<g id="concept-08" aria-label="08 Compound" transform="translate(594 401)">
+<rect width="252" height="183" rx="14" fill="#f9faf5"/>
+<g id="mark-08" transform="translate(78 24)" color="#203b32"><rect x="10" y="64" width="19" height="19" rx="4" fill="currentColor"/><rect x="39" y="43" width="19" height="40" rx="4" fill="currentColor"/><rect x="68" y="13" width="19" height="70" rx="4" fill="currentColor"/></g>
+<rect x="203" y="13" width="35" height="35" rx="9" fill="#203b32"/>
+<g transform="translate(208 18) scale(.26)" color="#f9faf5"><rect x="10" y="64" width="19" height="19" rx="4" fill="currentColor"/><rect x="39" y="43" width="19" height="40" rx="4" fill="currentColor"/><rect x="68" y="13" width="19" height="70" rx="4" fill="currentColor"/></g>
+<path d="M17 136H235" stroke="#dfe4dc"/><text x="17" y="163" font-size="14" font-weight="500" fill="#58695f">08</text>
+<text x="47" y="164" font-size="19" font-weight="600" letter-spacing="-.26" fill="#203b32">Compound</text></g>
+<g id="concept-09" aria-label="09 Switchback" transform="translate(864 401)">
+<rect width="252" height="183" rx="14" fill="#f9faf5"/>
+<g id="mark-09" transform="translate(78 24)" color="#203b32"><path d="M16 73H63Q75 73 75 62Q75 51 63 51H32Q20 51 20 40Q20 29 32 29H78 M65 16 78 29 65 42" fill="none" stroke="currentColor" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/></g>
+<rect x="203" y="13" width="35" height="35" rx="9" fill="#203b32"/>
+<g transform="translate(208 18) scale(.26)" color="#f9faf5"><path d="M16 73H63Q75 73 75 62Q75 51 63 51H32Q20 51 20 40Q20 29 32 29H78 M65 16 78 29 65 42" fill="none" stroke="currentColor" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/></g>
+<path d="M17 136H235" stroke="#dfe4dc"/><text x="17" y="163" font-size="14" font-weight="500" fill="#58695f">09</text>
+<text x="47" y="164" font-size="19" font-weight="600" letter-spacing="-.26" fill="#203b32">Switchback</text></g>
+<g id="concept-10" aria-label="10 Breakthrough" transform="translate(1134 401)">
+<rect width="252" height="183" rx="14" fill="#f9faf5"/>
+<g id="mark-10" transform="translate(78 24)" color="#203b32"><path d="M12 52 48 16 84 52H66L48 34 30 52Z M20 62H76V71H20Z M29 79H67V88H29Z" fill="currentColor" fill-rule="evenodd"/></g>
+<rect x="203" y="13" width="35" height="35" rx="9" fill="#203b32"/>
+<g transform="translate(208 18) scale(.26)" color="#f9faf5"><path d="M12 52 48 16 84 52H66L48 34 30 52Z M20 62H76V71H20Z M29 79H67V88H29Z" fill="currentColor" fill-rule="evenodd"/></g>
+<path d="M17 136H235" stroke="#dfe4dc"/><text x="17" y="163" font-size="14" font-weight="500" fill="#58695f">10</text>
+<text x="47" y="164" font-size="19" font-weight="600" letter-spacing="-.26" fill="#203b32">Breakthrough</text></g>
+<text x="54" y="631" font-size="20" font-weight="650" fill="#203b32">LifeLab marks</text>
+<g id="concept-11" aria-label="11 Twin L" transform="translate(54 646)">
+<rect width="252" height="183" rx="14" fill="#f9faf5"/>
+<g id="mark-11" transform="translate(78 24)" color="#203b32"><path d="M16 14H29V68H68V81H16Z M38 14H51V47H82V60H38Z" fill="currentColor" fill-rule="evenodd"/></g>
+<rect x="203" y="13" width="35" height="35" rx="9" fill="#203b32"/>
+<g transform="translate(208 18) scale(.26)" color="#f9faf5"><path d="M16 14H29V68H68V81H16Z M38 14H51V47H82V60H38Z" fill="currentColor" fill-rule="evenodd"/></g>
+<path d="M17 136H235" stroke="#dfe4dc"/><text x="17" y="163" font-size="14" font-weight="500" fill="#58695f">11</text>
+<text x="47" y="164" font-size="19" font-weight="600" letter-spacing="-.26" fill="#203b32">Twin L</text></g>
+<g id="concept-12" aria-label="12 Built L" transform="translate(324 646)">
+<rect width="252" height="183" rx="14" fill="#f9faf5"/>
+<g id="mark-12" transform="translate(78 24)" color="#203b32"><path d="M16 12H36V42L16 49Z M16 57 36 50V60L80 44V62L16 85Z M45 82 80 70V82Z" fill="currentColor" fill-rule="evenodd"/></g>
+<rect x="203" y="13" width="35" height="35" rx="9" fill="#203b32"/>
+<g transform="translate(208 18) scale(.26)" color="#f9faf5"><path d="M16 12H36V42L16 49Z M16 57 36 50V60L80 44V62L16 85Z M45 82 80 70V82Z" fill="currentColor" fill-rule="evenodd"/></g>
+<path d="M17 136H235" stroke="#dfe4dc"/><text x="17" y="163" font-size="14" font-weight="500" fill="#58695f">12</text>
+<text x="47" y="164" font-size="19" font-weight="600" letter-spacing="-.26" fill="#203b32">Built L</text></g>
+<g id="concept-13" aria-label="13 Aperture" transform="translate(594 646)">
+<rect width="252" height="183" rx="14" fill="#f9faf5"/>
+<g id="mark-13" transform="translate(78 24)" color="#203b32"><path d="M23 13H73Q83 13 83 23V73Q83 83 73 83H23Q13 83 13 73V23Q13 13 23 13Z M32 31H45V55H66V68H32Z M57 28H68V39H57Z" fill="currentColor" fill-rule="evenodd"/></g>
+<rect x="203" y="13" width="35" height="35" rx="9" fill="#203b32"/>
+<g transform="translate(208 18) scale(.26)" color="#f9faf5"><path d="M23 13H73Q83 13 83 23V73Q83 83 73 83H23Q13 83 13 73V23Q13 13 23 13Z M32 31H45V55H66V68H32Z M57 28H68V39H57Z" fill="currentColor" fill-rule="evenodd"/></g>
+<path d="M17 136H235" stroke="#dfe4dc"/><text x="17" y="163" font-size="14" font-weight="500" fill="#58695f">13</text>
+<text x="47" y="164" font-size="19" font-weight="600" letter-spacing="-.26" fill="#203b32">Aperture</text></g>
+<g id="concept-14" aria-label="14 Loop L" transform="translate(864 646)">
+<rect width="252" height="183" rx="14" fill="#f9faf5"/>
+<g id="mark-14" transform="translate(78 24)" color="#203b32"><path d="M17 16V61A16 16 0 0 0 33 77H67A13 13 0 0 0 67 51H43V25A8 8 0 0 0 27 25" fill="none" stroke="currentColor" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/></g>
+<rect x="203" y="13" width="35" height="35" rx="9" fill="#203b32"/>
+<g transform="translate(208 18) scale(.26)" color="#f9faf5"><path d="M17 16V61A16 16 0 0 0 33 77H67A13 13 0 0 0 67 51H43V25A8 8 0 0 0 27 25" fill="none" stroke="currentColor" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/></g>
+<path d="M17 136H235" stroke="#dfe4dc"/><text x="17" y="163" font-size="14" font-weight="500" fill="#58695f">14</text>
+<text x="47" y="164" font-size="19" font-weight="600" letter-spacing="-.26" fill="#203b32">Loop L</text></g>
+<g id="concept-15" aria-label="15 Flask" transform="translate(1134 646)">
+<rect width="252" height="183" rx="14" fill="#f9faf5"/>
+<g id="mark-15" transform="translate(78 24)" color="#203b32"><path d="M34 10H62V38L82 72Q88 83 76 86H20Q8 83 14 72L34 38Z M44 22V41L37 53H59L52 41V22Z M29 64 24 74H72L67 64Z" fill="currentColor" fill-rule="evenodd"/></g>
+<rect x="203" y="13" width="35" height="35" rx="9" fill="#203b32"/>
+<g transform="translate(208 18) scale(.26)" color="#f9faf5"><path d="M34 10H62V38L82 72Q88 83 76 86H20Q8 83 14 72L34 38Z M44 22V41L37 53H59L52 41V22Z M29 64 24 74H72L67 64Z" fill="currentColor" fill-rule="evenodd"/></g>
+<path d="M17 136H235" stroke="#dfe4dc"/><text x="17" y="163" font-size="14" font-weight="500" fill="#58695f">15</text>
+<text x="47" y="164" font-size="19" font-weight="600" letter-spacing="-.26" fill="#203b32">Flask</text></g>
+<text x="54" y="876" font-size="20" font-weight="650" fill="#203b32">Abstract forms</text>
+<g id="concept-16" aria-label="16 Phase" transform="translate(54 891)">
+<rect width="252" height="183" rx="14" fill="#f9faf5"/>
+<g id="mark-16" transform="translate(78 24)" color="#203b32"><path d="M74 18A38 38 0 0 0 11 52H25A24 24 0 0 1 65 28Z M85 44H71A24 24 0 0 1 31 68L22 78A38 38 0 0 0 85 44Z M45 39H64L51 57H32Z" fill="currentColor" fill-rule="evenodd"/></g>
+<rect x="203" y="13" width="35" height="35" rx="9" fill="#203b32"/>
+<g transform="translate(208 18) scale(.26)" color="#f9faf5"><path d="M74 18A38 38 0 0 0 11 52H25A24 24 0 0 1 65 28Z M85 44H71A24 24 0 0 1 31 68L22 78A38 38 0 0 0 85 44Z M45 39H64L51 57H32Z" fill="currentColor" fill-rule="evenodd"/></g>
+<path d="M17 136H235" stroke="#dfe4dc"/><text x="17" y="163" font-size="14" font-weight="500" fill="#58695f">16</text>
+<text x="47" y="164" font-size="19" font-weight="600" letter-spacing="-.26" fill="#203b32">Phase</text></g>
+<g id="concept-17" aria-label="17 Orbit" transform="translate(324 891)">
+<rect width="252" height="183" rx="14" fill="#f9faf5"/>
+<g id="mark-17" transform="translate(78 24)" color="#203b32"><path d="M12 52C7 43 18 29 38 18S81 5 85 14 76 36 56 48 16 60 12 52Z M18 66C22 74 42 70 62 59 77 51 85 43 87 36 M25 79C29 85 47 82 66 72 79 65 87 58 89 52" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></g>
+<rect x="203" y="13" width="35" height="35" rx="9" fill="#203b32"/>
+<g transform="translate(208 18) scale(.26)" color="#f9faf5"><path d="M12 52C7 43 18 29 38 18S81 5 85 14 76 36 56 48 16 60 12 52Z M18 66C22 74 42 70 62 59 77 51 85 43 87 36 M25 79C29 85 47 82 66 72 79 65 87 58 89 52" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></g>
+<path d="M17 136H235" stroke="#dfe4dc"/><text x="17" y="163" font-size="14" font-weight="500" fill="#58695f">17</text>
+<text x="47" y="164" font-size="19" font-weight="600" letter-spacing="-.26" fill="#203b32">Orbit</text></g>
+<g id="concept-18" aria-label="18 Fold" transform="translate(594 891)">
+<rect width="252" height="183" rx="14" fill="#f9faf5"/>
+<g id="mark-18" transform="translate(78 24)" color="#203b32"><path d="M9 78 44 12 58 38 37 78Z M53 61 63 43 87 78H46Z M66 85H89L79 92H62Z" fill="currentColor" fill-rule="evenodd"/></g>
+<rect x="203" y="13" width="35" height="35" rx="9" fill="#203b32"/>
+<g transform="translate(208 18) scale(.26)" color="#f9faf5"><path d="M9 78 44 12 58 38 37 78Z M53 61 63 43 87 78H46Z M66 85H89L79 92H62Z" fill="currentColor" fill-rule="evenodd"/></g>
+<path d="M17 136H235" stroke="#dfe4dc"/><text x="17" y="163" font-size="14" font-weight="500" fill="#58695f">18</text>
+<text x="47" y="164" font-size="19" font-weight="600" letter-spacing="-.26" fill="#203b32">Fold</text></g>
+<g id="concept-19" aria-label="19 Wing" transform="translate(864 891)">
+<rect width="252" height="183" rx="14" fill="#f9faf5"/>
+<g id="mark-19" transform="translate(78 24)" color="#203b32"><path d="M8 25H41L59 43 77 25H88L59 54 40 36H19Z M22 44H37L59 66 81 44H88L59 78Z" fill="currentColor" fill-rule="evenodd"/></g>
+<rect x="203" y="13" width="35" height="35" rx="9" fill="#203b32"/>
+<g transform="translate(208 18) scale(.26)" color="#f9faf5"><path d="M8 25H41L59 43 77 25H88L59 54 40 36H19Z M22 44H37L59 66 81 44H88L59 78Z" fill="currentColor" fill-rule="evenodd"/></g>
+<path d="M17 136H235" stroke="#dfe4dc"/><text x="17" y="163" font-size="14" font-weight="500" fill="#58695f">19</text>
+<text x="47" y="164" font-size="19" font-weight="600" letter-spacing="-.26" fill="#203b32">Wing</text></g>
+<g id="concept-20" aria-label="20 Bloom" transform="translate(1134 891)">
+<rect width="252" height="183" rx="14" fill="#f9faf5"/>
+<g id="mark-20" transform="translate(78 24)" color="#203b32"><path d="M15 14H30A15 15 0 0 1 45 29V44H30A15 15 0 0 1 15 29Z M81 14V29A15 15 0 0 1 66 44H51V29A15 15 0 0 1 66 14Z M15 50H30A15 15 0 0 1 45 65V80H30A15 15 0 0 1 15 65Z M81 50V65A15 15 0 0 1 66 80H51V65A15 15 0 0 1 66 50Z" fill="currentColor" fill-rule="evenodd"/></g>
+<rect x="203" y="13" width="35" height="35" rx="9" fill="#203b32"/>
+<g transform="translate(208 18) scale(.26)" color="#f9faf5"><path d="M15 14H30A15 15 0 0 1 45 29V44H30A15 15 0 0 1 15 29Z M81 14V29A15 15 0 0 1 66 44H51V29A15 15 0 0 1 66 14Z M15 50H30A15 15 0 0 1 45 65V80H30A15 15 0 0 1 15 65Z M81 50V65A15 15 0 0 1 66 80H51V65A15 15 0 0 1 66 50Z" fill="currentColor" fill-rule="evenodd"/></g>
+<path d="M17 136H235" stroke="#dfe4dc"/><text x="17" y="163" font-size="14" font-weight="500" fill="#58695f">20</text>
+<text x="47" y="164" font-size="19" font-weight="600" letter-spacing="-.26" fill="#203b32">Bloom</text></g>
+</g>
+</svg>

@@ -7,21 +7,12 @@
   <meta name="color-scheme" content="dark">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./icon-192.png">
-  <link rel="stylesheet" href="./style.css?v=2">
+  <link rel="stylesheet" href="./style.css?v=7">
   <title>LifeLab</title>
 </head>
 <body>
   <main>
     <div id="app" class="workspace" hidden>
-      <header class="workspace-header">
-        <div class="workspace-bar">
-          <div class="brand"><span class="brand-mark" aria-hidden="true"></span><span>LifeLab</span></div>
-          <div class="header-actions">
-            <button id="install" class="ghost" hidden>Install app</button>
-          </div>
-        </div>
-      </header>
-
       <section id="today" class="tab" aria-labelledby="todayTitle">
         <h1 id="todayTitle" class="page-title">Today</h1>
         <div class="list-toolbar">
@@ -46,6 +37,8 @@
             <button type="button" data-filter="active" aria-pressed="false" aria-controls="experimentList">Active</button>
             <button type="button" data-filter="paused" aria-pressed="false" aria-controls="experimentList">Paused</button>
           </div>
+          <label class="sr-only" for="categoryFilter">Filter by category</label>
+          <select id="categoryFilter" class="category-filter" aria-controls="experimentList" hidden></select>
         </div>
         <div id="experimentList"></div>
       </section>
@@ -75,9 +68,16 @@
             </div>
           </section>
           <section class="settings-group">
+            <h3 class="group-heading">Categories</h3>
+            <div class="group-content category-panel">
+              <div id="categoryList"></div>
+              <button type="button" class="secondary category-add" id="addSettingsCategory"><span class="icon icon-plus" aria-hidden="true"></span>Add category</button>
+            </div>
+          </section>
+          <section class="settings-group">
             <h3 class="group-heading">Data and backups</h3>
             <div class="group-content">
-              <p class="muted">Experiments and history are stored on this device. Export a backup before uninstalling or clearing app data.</p>
+              <p class="muted">Experiments, categories, and history are stored on this device. Export a backup before uninstalling or clearing app data.</p>
               <div class="buttons">
                 <button id="export" class="secondary">Export backup</button>
                 <button id="restore" class="ghost">Restore backup</button>
@@ -85,6 +85,7 @@
               </div>
             </div>
           </section>
+          <button type="button" id="install" class="secondary" hidden>Install app</button>
         </div>
       </section>
 
@@ -115,9 +116,7 @@
         <div class="editor-options" aria-label="Experiment options">
           <button type="button" class="secondary option-chip" id="toggleSchedule" aria-controls="scheduleFields" aria-expanded="false"><span class="icon icon-clock" aria-hidden="true"></span>Schedule<span class="icon icon-chevron" aria-hidden="true"></span></button>
           <button type="button" class="secondary option-chip" id="toggleRotation" aria-controls="rotationFields" aria-expanded="false"><span class="icon icon-refresh" aria-hidden="true"></span>Rotation<span class="icon icon-chevron" aria-hidden="true"></span></button>
-          <label class="switch-row editor-switch">
-            <input type="checkbox" role="switch" id="enabled" checked><span class="switch-track" aria-hidden="true"></span><span>Enabled</span>
-          </label>
+          <button type="button" class="secondary option-chip" id="toggleCategory" aria-controls="categoryFields" aria-expanded="false"><span id="editorCategoryMark" class="category-none" aria-hidden="true"></span>Category<span class="icon icon-chevron" aria-hidden="true"></span></button>
         </div>
 
         <section id="scheduleFields" class="form-group" aria-labelledby="toggleSchedule" hidden>
@@ -160,16 +159,47 @@
             <small>Week 1 begins on the start date. Each phase lasts seven days.</small>
           </fieldset>
         </section>
+        <section id="categoryFields" class="form-group category-panel" aria-labelledby="toggleCategory" hidden>
+          <div id="editorCategoryList" role="group" aria-label="Experiment category"></div>
+          <button type="button" class="secondary category-add" id="addEditorCategory"><span class="icon icon-plus" aria-hidden="true"></span>Add category</button>
+        </section>
         <p id="editError" role="alert"></p>
         <div class="editor-actions">
+          <label class="switch-row editor-switch">
+            <input type="checkbox" role="switch" id="enabled" checked><span class="switch-track" aria-hidden="true"></span><span>Enabled</span>
+          </label>
           <button type="button" class="secondary icon-button destructive" id="deleteExperiment" aria-label="Delete experiment" title="Delete experiment" hidden><span class="icon icon-trash" aria-hidden="true"></span></button>
-          <span id="editorSaveStatus" role="status" hidden></span>
           <button type="submit" class="primary" id="saveExperiment">Create experiment</button>
         </div>
       </form>
     </dialog>
+    <dialog id="categoryDialog" aria-labelledby="categoryDialogTitle">
+      <form id="categoryForm">
+        <h2 id="categoryDialogTitle"></h2>
+        <label for="categoryName">Name</label>
+        <input id="categoryName" required maxlength="40">
+        <fieldset>
+          <legend>Color</legend>
+          <div id="categoryPalette" class="category-palette"></div>
+        </fieldset>
+        <p id="categoryError" role="alert" hidden></p>
+        <div class="category-actions">
+          <button type="button" class="ghost" id="cancelCategory">Cancel</button>
+          <button type="submit" class="primary" id="saveCategory">Save category</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="backgroundSaveError" aria-labelledby="backgroundSaveTitle" aria-describedby="backgroundSaveMessage">
+      <h2 id="backgroundSaveTitle"></h2>
+      <p id="backgroundSaveMessage"></p>
+      <div class="background-save-actions">
+        <button type="button" class="ghost" id="dismissBackgroundSave">Dismiss</button>
+        <button type="button" class="secondary" id="reviewExperimentEdit">Review edits</button>
+        <button type="button" class="primary" id="retryBackgroundSave">Retry</button>
+      </div>
+    </dialog>
     <p id="status" role="status" aria-live="polite"></p>
   </main>
-  <script type="module" src="./bundle.js?v=10"></script>
+  <script type="module" src="./bundle.js?v=13"></script>
 </body>
 </html>

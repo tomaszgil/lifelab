@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="744" viewBox="0 0 1240 744" role="img" aria-labelledby="title desc">
+<title id="title">LifeLab logos in black and white</title>
+<desc id="desc">The Strata and Bloom symbols in white on black and black on white, with a wordmark and small app-icon previews.</desc>
+<rect width="1240" height="744" fill="#ececec"/>
+<g font-family="Helvetica Neue, Helvetica, sans-serif">
+<text x="44" y="71" font-size="54" font-weight="700" letter-spacing="-2.5">LifeLab</text>
+<text x="1196" y="65" text-anchor="end" font-size="20" fill="#4a4a4a">Black &amp; white</text>
+<path d="M44 94H1196" stroke="#c6c6c6"/>
+<g id="strata" transform="translate(44 0)">
+<text x="0" y="137" font-size="28" font-weight="700" letter-spacing="-.5">01  Strata</text>
+<text x="560" y="136" text-anchor="end" font-size="16" fill="#4a4a4a">Progress in layers</text>
+<g transform="translate(0 158)" fill="#fff">
+<rect width="560" height="258" rx="18" fill="#000"/>
+<path transform="translate(161.48 38) scale(1.24)" fill="#fff" fill-rule="evenodd" d="M48 9 89 30 48 51 7 30Z M7 39 48 60 89 39V50L48 71 7 50Z M7 59 48 80 89 59V70L48 91 7 70Z"/>
+<text x="221" y="198" text-anchor="middle" font-size="47" font-weight="700" letter-spacing="-2.2">LifeLab</text>
+<path d="M421 29V229" stroke="#373737"/>
+<rect x="466.5" y="69.5" width="48" height="48" rx="12" fill="#fff"/>
+<path transform="translate(471.78 74) scale(0.39)" fill="#000" fill-rule="evenodd" d="M48 9 89 30 48 51 7 30Z M7 39 48 60 89 39V50L48 71 7 50Z M7 59 48 80 89 59V70L48 91 7 70Z"/>
+<rect x="478.5" y="143.5" width="24" height="24" rx="6" fill="#fff"/>
+<path transform="translate(481.14 145.75) scale(0.195)" fill="#000" fill-rule="evenodd" d="M48 9 89 30 48 51 7 30Z M7 39 48 60 89 39V50L48 71 7 50Z M7 59 48 80 89 59V70L48 91 7 70Z"/>
+<text x="490.5" y="211" text-anchor="middle" font-size="14">App icon</text>
+</g>
+<g transform="translate(0 438)" fill="#000">
+<rect width="560" height="258" rx="18" fill="#fff"/>
+<path transform="translate(161.48 38) scale(1.24)" fill="#000" fill-rule="evenodd" d="M48 9 89 30 48 51 7 30Z M7 39 48 60 89 39V50L48 71 7 50Z M7 59 48 80 89 59V70L48 91 7 70Z"/>
+<text x="221" y="198" text-anchor="middle" font-size="47" font-weight="700" letter-spacing="-2.2">LifeLab</text>
+<path d="M421 29V229" stroke="#d9d9d9"/>
+<rect x="466.5" y="69.5" width="48" height="48" rx="12" fill="#000"/>
+<path transform="translate(471.78 74) scale(0.39)" fill="#fff" fill-rule="evenodd" d="M48 9 89 30 48 51 7 30Z M7 39 48 60 89 39V50L48 71 7 50Z M7 59 48 80 89 59V70L48 91 7 70Z"/>
+<rect x="478.5" y="143.5" width="24" height="24" rx="6" fill="#000"/>
+<path transform="translate(481.14 145.75) scale(0.195)" fill="#fff" fill-rule="evenodd" d="M48 9 89 30 48 51 7 30Z M7 39 48 60 89 39V50L48 71 7 50Z M7 59 48 80 89 59V70L48 91 7 70Z"/>
+<text x="490.5" y="211" text-anchor="middle" font-size="14">App icon</text>
+</g>
+</g>
+<g id="bloom" transform="translate(636 0)">
+<text x="0" y="137" font-size="28" font-weight="700" letter-spacing="-.5">20  Bloom</text>
+<text x="560" y="136" text-anchor="end" font-size="16" fill="#4a4a4a">Growth in four parts</text>
+<g transform="translate(0 158)" fill="#fff">
+<rect width="560" height="258" rx="18" fill="#000"/>
+<path transform="translate(161.48 41.72) scale(1.24)" fill="#fff" fill-rule="evenodd" d="M15 14H30A15 15 0 0 1 45 29V44H30A15 15 0 0 1 15 29Z M81 14V29A15 15 0 0 1 66 44H51V29A15 15 0 0 1 66 14Z M15 50H30A15 15 0 0 1 45 65V80H30A15 15 0 0 1 15 65Z M81 50V65A15 15 0 0 1 66 80H51V65A15 15 0 0 1 66 50Z"/>
+<text x="221" y="198" text-anchor="middle" font-size="47" font-weight="700" letter-spacing="-2.2">LifeLab</text>
+<path d="M421 29V229" stroke="#373737"/>
+<rect x="466.5" y="69.5" width="48" height="48" rx="12" fill="#fff"/>
+<path transform="translate(471.78 75.17) scale(0.39)" fill="#000" fill-rule="evenodd" d="M15 14H30A15 15 0 0 1 45 29V44H30A15 15 0 0 1 15 29Z M81 14V29A15 15 0 0 1 66 44H51V29A15 15 0 0 1 66 14Z M15 50H30A15 15 0 0 1 45 65V80H30A15 15 0 0 1 15 65Z M81 50V65A15 15 0 0 1 66 80H51V65A15 15 0 0 1 66 50Z"/>
+<rect x="478.5" y="143.5" width="24" height="24" rx="6" fill="#fff"/>
+<path transform="translate(481.14 146.335) scale(0.195)" fill="#000" fill-rule="evenodd" d="M15 14H30A15 15 0 0 1 45 29V44H30A15 15 0 0 1 15 29Z M81 14V29A15 15 0 0 1 66 44H51V29A15 15 0 0 1 66 14Z M15 50H30A15 15 0 0 1 45 65V80H30A15 15 0 0 1 15 65Z M81 50V65A15 15 0 0 1 66 80H51V65A15 15 0 0 1 66 50Z"/>
+<text x="490.5" y="211" text-anchor="middle" font-size="14">App icon</text>
+</g>
+<g transform="translate(0 438)" fill="#000">
+<rect width="560" height="258" rx="18" fill="#fff"/>
+<path transform="translate(161.48 41.72) scale(1.24)" fill="#000" fill-rule="evenodd" d="M15 14H30A15 15 0 0 1 45 29V44H30A15 15 0 0 1 15 29Z M81 14V29A15 15 0 0 1 66 44H51V29A15 15 0 0 1 66 14Z M15 50H30A15 15 0 0 1 45 65V80H30A15 15 0 0 1 15 65Z M81 50V65A15 15 0 0 1 66 80H51V65A15 15 0 0 1 66 50Z"/>
+<text x="221" y="198" text-anchor="middle" font-size="47" font-weight="700" letter-spacing="-2.2">LifeLab</text>
+<path d="M421 29V229" stroke="#d9d9d9"/>
+<rect x="466.5" y="69.5" width="48" height="48" rx="12" fill="#000"/>
+<path transform="translate(471.78 75.17) scale(0.39)" fill="#fff" fill-rule="evenodd" d="M15 14H30A15 15 0 0 1 45 29V44H30A15 15 0 0 1 15 29Z M81 14V29A15 15 0 0 1 66 44H51V29A15 15 0 0 1 66 14Z M15 50H30A15 15 0 0 1 45 65V80H30A15 15 0 0 1 15 65Z M81 50V65A15 15 0 0 1 66 80H51V65A15 15 0 0 1 66 50Z"/>
+<rect x="478.5" y="143.5" width="24" height="24" rx="6" fill="#000"/>
+<path transform="translate(481.14 146.335) scale(0.195)" fill="#fff" fill-rule="evenodd" d="M15 14H30A15 15 0 0 1 45 29V44H30A15 15 0 0 1 15 29Z M81 14V29A15 15 0 0 1 66 44H51V29A15 15 0 0 1 66 14Z M15 50H30A15 15 0 0 1 45 65V80H30A15 15 0 0 1 15 65Z M81 50V65A15 15 0 0 1 66 80H51V65A15 15 0 0 1 66 50Z"/>
+<text x="490.5" y="211" text-anchor="middle" font-size="14">App icon</text>
+</g>
+</g>
+</g>
+</svg>

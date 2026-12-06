@@ -952,10 +952,23 @@ async function setupNotifications() {
       document.dispatchEvent(new Event("visibilitychange"));
     }
   });
-  await reschedule(await load());
+  await refreshNotifications();
+}
+var refreshQueue = Promise.resolve();
+var queuedRefresh;
+function refreshNotifications() {
+  if (!native()) return Promise.resolve();
+  if (!queuedRefresh) {
+    queuedRefresh = refreshQueue.then(async () => {
+      queuedRefresh = null;
+      await reschedule(await load());
+    });
+    refreshQueue = queuedRefresh.catch(() => {
+    });
+  }
+  return queuedRefresh;
 }
 async function reschedule(db) {
-  if (!native()) return;
   const pending = await LocalNotifications.getPending();
   if (!db.notifications) {
     if (pending.notifications.length) await LocalNotifications.cancel({ notifications: pending.notifications });
@@ -997,6 +1010,18 @@ async function notificationStatus() {
   return `${db.notifications ? "Enabled" : "Disabled"} \xB7 permission: ${permission.display} \xB7 exact alarms: ${exact.exact_alarm} \xB7 ${pending.notifications.length} reminders scheduled.`;
 }
 
+// www/categories.js
+var categoryColors = Object.freeze({
+  red: "#f38082",
+  orange: "#f5ad72",
+  yellow: "#e8d16f",
+  green: "#8bd276",
+  teal: "#65d4be",
+  blue: "#7faef7",
+  violet: "#ae9af7",
+  pink: "#ed8dc8"
+});
+
 // www/storage.js
 var KEY = "lifelab-local-v2";
 function normalizeExperiment({ prompts, ...experiment }) {
@@ -1005,11 +1030,39 @@ function normalizeExperiment({ prompts, ...experiment }) {
   }
   return experiment;
 }
+function validateCategory(data, categories) {
+  const { id, color } = data;
+  const name = typeof data.name === "string" ? data.name.trim() : "";
+  if (!name || name.length > 40) throw Error("Enter a category name (up to 40 characters).");
+  if (typeof color !== "string" || !Object.hasOwn(categoryColors, color)) throw Error("Choose a category color from the palette.");
+  if (categories.some((category) => category.id !== id && category.name.toLowerCase() === name.toLowerCase())) {
+    throw Error("A category with this name already exists.");
+  }
+  return { id, name, color };
+}
+function validateExperiment(data, categories) {
+  const experiment = validate(normalizeExperiment(data));
+  if (experiment.categoryId === void 0) return experiment;
+  if (!categories.some((category) => category.id === experiment.categoryId)) throw Error("This category no longer exists.");
+  return experiment;
+}
+function importCategories(data) {
+  if (data === void 0) return [];
+  if (!Array.isArray(data)) throw Error("Invalid categories in backup.");
+  const categories = [];
+  for (const category of data) {
+    if (typeof category?.id !== "string" || !category.id.trim() || category.id.includes(":") || categories.some((item) => item.id === category.id)) {
+      throw Error("Invalid category ID in backup.");
+    }
+    categories.push(validateCategory(category, categories));
+  }
+  return categories;
+}
 async function load() {
   const raw = Capacitor.isNativePlatform() ? (await Preferences.get({ key: KEY })).value : localStorage.getItem(KEY);
-  if (!raw) return { zone: "Europe/Warsaw", experiments: [], history: [], notifications: false };
+  if (!raw) return { zone: "Europe/Warsaw", categories: [], experiments: [], history: [], notifications: false };
   const db = JSON.parse(raw);
-  return { ...db, experiments: db.experiments.map(normalizeExperiment) };
+  return { categories: [], ...db, experiments: db.experiments.map(normalizeExperiment) };
 }
 async function save(db) {
   const value = JSON.stringify(db);
@@ -1023,17 +1076,39 @@ function request(path, method = "GET", data) {
   });
   return task;
 }
+function withPlan(db) {
+  const { date, day } = localParts(/* @__PURE__ */ new Date(), db.zone);
+  return { ...db, date, plan: db.experiments.flatMap((experiment) => plan(experiment, date, day)).sort((a, b) => a.minute - b.minute) };
+}
 async function handle(path, method, data) {
   let db = await load();
-  if (path === "state") {
-    const now = localParts(/* @__PURE__ */ new Date(), db.zone);
-    return { ...db, date: now.date, plan: db.experiments.flatMap((e) => plan(e, now.date, now.day)).sort((a, b) => a.minute - b.minute) };
+  if (path === "state") return withPlan(db);
+  if (path === "experiments" && method === "PATCH") {
+    const index = db.experiments.findIndex((experiment2) => experiment2.id === data.id);
+    if (index < 0) throw Error("This experiment no longer exists.");
+    const experiment = validateExperiment(data, db.categories);
+    const previous = db.experiments[index];
+    const onlyCategoryChanged = experiment.categoryId !== previous.categoryId && Object.keys({ ...previous, ...experiment }).every(
+      (key) => key === "categoryId" || JSON.stringify(previous[key]) === JSON.stringify(experiment[key])
+    );
+    db.experiments[index] = experiment;
+    await save(db);
+    return { experiment, reminders: onlyCategoryChanged ? void 0 : refreshNotifications() };
+  }
+  if (path === "categories" && method === "POST") {
+    const index = db.categories.findIndex((category2) => category2.id === data.id);
+    if (data.id !== void 0 && index < 0) throw Error("This category no longer exists.");
+    const category = validateCategory({ ...data, id: data.id ?? crypto.randomUUID() }, db.categories);
+    if (index < 0) db.categories.push(category);
+    else db.categories[index] = category;
+    await save(db);
+    return category;
   }
   if (path === "settings") {
     localParts(/* @__PURE__ */ new Date(), data.zone);
     db.zone = data.zone;
   } else if (path === "experiments") {
-    const e = validate(normalizeExperiment({ ...data, id: data.id || crypto.randomUUID() }));
+    const e = validateExperiment({ ...data, id: data.id || crypto.randomUUID() }, db.categories);
     const idx = db.experiments.findIndex((x) => x.id === e.id);
     if (idx < 0) db.experiments.push(e);
     else db.experiments[idx] = e;
@@ -1050,18 +1125,19 @@ async function handle(path, method, data) {
   else if (path === "import") {
     if (!Array.isArray(data.experiments) || !Array.isArray(data.history)) throw Error("Invalid backup");
     localParts(/* @__PURE__ */ new Date(), data.zone);
+    const categories = importCategories(data.categories);
     const experiments = data.experiments.map((e) => {
       if (typeof e.id !== "string" || !e.id || e.id.includes(":")) throw Error("Invalid experiment ID");
-      return validate(normalizeExperiment(e));
+      return validateExperiment(e, categories);
     });
     const history2 = data.history.map((h) => {
       if (typeof h.id !== "string" || typeof h.title !== "string" || typeof h.body !== "string" || typeof h.date !== "string" || typeof h.time !== "string" || !["done", "skipped", "sent", "failed"].includes(h.status)) throw Error("Invalid history");
       return h;
     });
-    db = { ...db, zone: data.zone, experiments, history: history2 };
+    db = { ...db, zone: data.zone, categories, experiments, history: history2 };
   } else throw Error("Unknown local operation");
   await save(db);
-  await reschedule(db);
+  await refreshNotifications();
   return { ok: true };
 }
 
@@ -1102,14 +1178,100 @@ function tab(name) {
 document.querySelectorAll("nav button").forEach((button) => {
   button.onclick = () => tab(button.dataset.tab);
 });
+var storedState;
+var pendingEdits = /* @__PURE__ */ new Map();
+var failedEdits = /* @__PURE__ */ new Map();
+function updateExperimentView() {
+  state = pendingEdits.size ? withPlan({ ...storedState, experiments: storedState.experiments.map(
+    (experiment) => pendingEdits.get(experiment.id) ?? experiment
+  ) }) : storedState;
+}
 async function sync() {
-  state = await request("state");
+  storedState = await request("state");
+  updateExperimentView();
   render();
 }
+function renderExperimentEdit() {
+  updateExperimentView();
+  const focusedId = document.activeElement?.id;
+  renderReminders();
+  renderExperiments();
+  if (focusedId) $(focusedId)?.focus({ preventScroll: true });
+}
+function queueExperimentEdit(data) {
+  const { id } = data;
+  pendingEdits.set(id, data);
+  failedEdits.delete(id);
+  request("experiments", "PATCH", data).then(({ experiment, reminders }) => {
+    storedState = withPlan({ ...storedState, experiments: storedState.experiments.map(
+      (item) => item.id === id ? experiment : item
+    ) });
+    if (pendingEdits.get(id) === data) {
+      pendingEdits.delete(id);
+      updateExperimentView();
+    }
+    if (reminders) watchReminderRefresh(reminders);
+  }, (error) => {
+    if (pendingEdits.get(id) !== data) return;
+    pendingEdits.delete(id);
+    failedEdits.set(id, { data, error });
+    renderExperimentEdit();
+    showBackgroundSaveError();
+  });
+  renderExperimentEdit();
+}
+var backgroundSaveError = $("backgroundSaveError");
+var latestReminderRefresh;
+var reminderFailure;
+var activeSaveFailure;
+function watchReminderRefresh(refresh) {
+  if (latestReminderRefresh === refresh) return;
+  latestReminderRefresh = refresh;
+  refresh.then(() => {
+    if (latestReminderRefresh === refresh) reminderFailure = null;
+  }, (error) => {
+    if (latestReminderRefresh !== refresh) return;
+    reminderFailure = { error };
+    showBackgroundSaveError();
+  });
+}
+function showBackgroundSaveError() {
+  if (document.querySelector("dialog[open]")) return;
+  const failure = [...failedEdits.values()].find((edit2) => !edit2.shown) || (reminderFailure?.shown ? null : reminderFailure);
+  if (!failure) return;
+  activeSaveFailure = failure;
+  failure.shown = true;
+  const { data, error } = failure;
+  $("backgroundSaveTitle").textContent = data ? "Experiment changes could not be saved" : "Reminders could not be updated";
+  $("backgroundSaveMessage").textContent = data ? data.title + ": " + error.message : "Your experiment was saved. " + error.message;
+  $("reviewExperimentEdit").hidden = !data;
+  backgroundSaveError.showModal();
+}
+$("dismissBackgroundSave").onclick = () => backgroundSaveError.close();
+$("retryBackgroundSave").onclick = () => {
+  const { data } = activeSaveFailure;
+  backgroundSaveError.close();
+  if (data) queueExperimentEdit(data);
+  else watchReminderRefresh(refreshNotifications());
+};
+$("reviewExperimentEdit").onclick = () => {
+  const { data } = activeSaveFailure;
+  backgroundSaveError.close();
+  edit(data);
+};
+document.querySelectorAll("dialog").forEach((dialog) => {
+  dialog.addEventListener("close", showBackgroundSaveError);
+});
 function icon(name) {
   const symbol = elem("span", void 0, "icon icon-" + name);
   symbol.setAttribute("aria-hidden", "true");
   return symbol;
+}
+function categoryMark(category) {
+  const mark = elem("span", void 0, category ? "category-dot" : "category-none");
+  if (category) mark.style.setProperty("--category-color", categoryColors[category.color]);
+  mark.setAttribute("aria-hidden", "true");
+  return mark;
 }
 function empty(symbol, title, description) {
   const panel = elem("div", void 0, "empty-state");
@@ -1154,9 +1316,18 @@ function renderReminders() {
     }
     return;
   }
-  list.append(...reminders.map((reminder) => reminderRow(reminder, logged.get(reminder.id)?.status)));
+  const categoryById = new Map(state.categories.map((category) => [category.id, category]));
+  const experimentCategories = new Map(state.experiments.map((experiment) => [
+    experiment.id,
+    categoryById.get(experiment.categoryId)
+  ]));
+  list.append(...reminders.map((reminder) => reminderRow(
+    reminder,
+    logged.get(reminder.id)?.status,
+    experimentCategories.get(reminder.experimentId ?? reminder.id.split(":")[0])
+  )));
 }
-function reminderRow(reminder, status) {
+function reminderRow(reminder, status, category) {
   const row = elem("article", void 0, "reminder-row");
   row.id = "reminder-" + reminder.id;
   const control = btn("", () => {
@@ -1167,17 +1338,25 @@ function reminderRow(reminder, status) {
     else openReminders.delete(reminder.id);
   }, "item reminder-open");
   control.id = "expand-" + reminder.id;
-  control.setAttribute("aria-label", reminder.title + " at " + reminder.time);
   const mark = icon(status === "done" ? "check" : status === "skipped" ? "minus" : "clock");
   mark.classList.add("row-mark");
   if (status === "done") mark.classList.add("mark-done");
   const info = elem("span", void 0, "item-info");
-  info.append(elem("span", reminder.title, "item-title"));
+  const title = elem("span", reminder.title, "item-title");
+  const accessibleName = [reminder.title + " at " + reminder.time];
+  if (category) {
+    const indicator = elem("span", void 0, "reminder-category");
+    indicator.append(categoryMark(category), elem("span", ", " + category.name, "sr-only"));
+    title.append(indicator);
+    accessibleName.push(category.name);
+  }
+  info.append(title);
   if (status) {
     const label = status === "done" ? "Completed" : "Skipped";
     info.append(elem("span", label, "row-preview"));
-    control.setAttribute("aria-label", reminder.title + " at " + reminder.time + ", " + label);
+    accessibleName.push(label);
   }
+  control.setAttribute("aria-label", accessibleName.join(", "));
   const time = elem("time", reminder.time, "time");
   time.dateTime = reminder.time;
   control.append(mark, info, time, icon("chevron"));
@@ -1209,6 +1388,7 @@ function reminderRow(reminder, status) {
 }
 bindFilters("today", renderReminders);
 bindFilters("experiments", renderExperiments);
+$("categoryFilter").onchange = renderExperiments;
 function experimentSwitch(experiment) {
   const toggle = elem("label", void 0, "switch-row experiment-switch");
   const input = elem("input");
@@ -1244,32 +1424,40 @@ function renderExperiments() {
     return;
   }
   const filter = selectedFilter("experiments");
-  const experiments = filter === "all" ? state.experiments : state.experiments.filter((experiment) => experiment.enabled === (filter === "active"));
+  const categoryId = $("categoryFilter").value;
+  const experiments = state.experiments.filter(
+    (experiment) => (filter === "all" || experiment.enabled === (filter === "active")) && (!categoryId || experiment.categoryId === categoryId)
+  );
   if (!experiments.length) {
-    const title = filter === "active" ? "No active experiments" : "No paused experiments";
-    list.append(empty("flask", title, "Choose All to see your full list."));
+    const title = filter === "active" ? "No active experiments" : filter === "paused" ? "No paused experiments" : "No experiments";
+    list.append(categoryId ? empty("flask", title + " in this category", "Change the filters to see more experiments.") : empty("flask", title, "Choose All to see your full list."));
     return;
   }
-  list.append(...experiments.map(experimentRow));
+  const categories = new Map(state.categories.map((category) => [category.id, category]));
+  list.append(...experiments.map((experiment) => experimentRow(experiment, categories.get(experiment.categoryId))));
 }
-function experimentRow(experiment) {
+function experimentRow(experiment, category) {
   const row = elem("article", void 0, "item experiment-row");
-  const lead = icon("flask");
-  lead.classList.add("row-mark", "mark-experiment");
+  const lead = categoryMark(category);
+  lead.classList.add("row-mark");
   const info = btn("", () => edit(experiment), "item-info experiment-open");
   info.id = "edit-" + experiment.id;
-  info.setAttribute("aria-label", "Edit " + experiment.title);
-  info.append(elem("span", experiment.title, "experiment-title"));
-  let timing;
-  if (experiment.start > state.date) {
-    timing = "Starts " + shortDate(experiment.start);
-  } else if (experiment.mode === "fixed" && experiment.times.length === 1) {
-    timing = experiment.times[0];
-  } else {
-    const count = experiment.mode === "fixed" ? experiment.times.length : experiment.count;
-    timing = count + (count === 1 ? " reminder" : " reminders");
-  }
-  info.append(elem("span", timing, "experiment-timing"));
+  const count = experiment.mode === "fixed" ? new Set(experiment.times).size : experiment.count;
+  const starts = experiment.start > state.date ? "Starts " + shortDate(experiment.start) : "";
+  info.setAttribute("aria-label", [
+    "Edit " + experiment.title,
+    category?.name,
+    count + (count === 1 ? " reminder" : " reminders"),
+    starts
+  ].filter(Boolean).join(", "));
+  const heading = elem("span", void 0, "experiment-heading");
+  heading.append(elem("span", experiment.title, "experiment-title"));
+  const metadata = [category?.name, starts].filter(Boolean).join(" \xB7 ");
+  if (metadata) heading.append(elem("span", metadata, "row-preview"));
+  info.append(heading);
+  const reminders = elem("span", String(count), "experiment-reminder-count");
+  reminders.append(icon("bell"));
+  info.append(reminders);
   row.append(lead, info, experimentSwitch(experiment));
   return row;
 }
@@ -1292,6 +1480,7 @@ function render() {
   }).format(/* @__PURE__ */ new Date(state.date + "T12:00Z"));
   if (document.activeElement !== $("zone")) $("zone").value = state.zone;
   const focusedId = document.activeElement?.id;
+  renderCategories();
   renderReminders();
   renderExperiments();
   if (focusedId) $(focusedId)?.focus({ preventScroll: true });
@@ -1351,7 +1540,7 @@ function renderTimes(values) {
       renderTimes(next);
       const inputs = $("times").querySelectorAll("input");
       (inputs[Math.min(index, inputs.length - 1)] || $("addTime")).focus();
-      scheduleEditorSave();
+      editorChanged();
     });
     remove.classList.add("icon-button");
     remove.setAttribute("aria-label", `Remove time ${index + 1}`);
@@ -1365,7 +1554,7 @@ function renderTimes(values) {
 $("addTime").onclick = () => {
   renderTimes([...timeValues(), ""]);
   $("times").querySelector("div:last-child input").focus();
-  scheduleEditorSave();
+  editorChanged();
 };
 function mode() {
   const random = $("mode").value === "random";
@@ -1374,7 +1563,7 @@ function mode() {
   $("times").querySelectorAll("input").forEach((input) => input.disabled = random);
   $("randomFields").querySelectorAll("input").forEach((input) => input.disabled = !random);
 }
-$("mode").onchange = mode;
+$("mode").oninput = $("mode").onchange = mode;
 $("cycle").oninput = () => {
   const count = Math.min(12, Math.max(1, Number($("cycle").value) || 1));
   const weeks = selected("weeks").filter((week) => week <= count);
@@ -1382,6 +1571,128 @@ $("cycle").oninput = () => {
 };
 var editorForm = $("editorForm");
 var editorOptions = editorForm.querySelectorAll(".option-chip");
+var categoryDialog = $("categoryDialog");
+var editorCategoryList = $("editorCategoryList");
+var editorCategoryId = "";
+var categoryBeingEdited;
+var categoryEditorEntry;
+for (const [color, value] of Object.entries(categoryColors)) {
+  const label = elem("label", void 0, "category-swatch");
+  const input = elem("input");
+  input.type = "radio";
+  input.name = "categoryColor";
+  input.value = color;
+  input.required = true;
+  input.setAttribute("aria-label", color[0].toUpperCase() + color.slice(1));
+  input.title = input.getAttribute("aria-label");
+  input.style.setProperty("--category-color", value);
+  label.append(input);
+  $("categoryPalette").append(label);
+}
+function categoryOption(name, value) {
+  const option = elem("option", name);
+  option.value = value;
+  return option;
+}
+function categoryRow(category, action, trailingIcon) {
+  const row = btn("", action, "ghost category-row");
+  row.append(categoryMark(category), elem("span", category?.name ?? "No category", "category-name"), icon(trailingIcon));
+  return row;
+}
+function setEditorCategory(id) {
+  const category = state.categories.find((item) => item.id === id);
+  editorCategoryId = category?.id ?? "";
+  const mark = categoryMark(category);
+  mark.id = "editorCategoryMark";
+  $("editorCategoryMark").replaceWith(mark);
+  $("toggleCategory").setAttribute("aria-label", "Category: " + (category?.name ?? "No category"));
+  for (const row of editorCategoryList.children) {
+    const selected2 = row.dataset.categoryId === editorCategoryId;
+    row.setAttribute("aria-pressed", String(selected2));
+    row.lastElementChild.hidden = !selected2;
+  }
+}
+function renderCategories() {
+  const categories = [...state.categories].sort((a, b) => a.name.localeCompare(b.name));
+  const filter = $("categoryFilter");
+  const filterId = filter.value;
+  filter.replaceChildren(
+    categoryOption("All categories", ""),
+    ...categories.map((category) => categoryOption(category.name, category.id))
+  );
+  filter.value = categories.some((category) => category.id === filterId) ? filterId : "";
+  filter.hidden = !categories.length;
+  editorCategoryList.replaceChildren(...[null, ...categories].map((category) => {
+    const id = category?.id ?? "";
+    const row = categoryRow(category, () => {
+      setEditorCategory(id);
+      editorChanged();
+    }, "check");
+    row.id = "choose-category-" + id;
+    row.dataset.categoryId = id;
+    return row;
+  }));
+  setEditorCategory(editorCategoryId);
+  const settings = $("categoryList");
+  settings.replaceChildren(...categories.map((category) => {
+    const edit2 = categoryRow(category, () => openCategoryDialog(category), "chevron");
+    edit2.id = "edit-category-" + category.id;
+    edit2.setAttribute("aria-label", "Edit category " + category.name);
+    return edit2;
+  }));
+}
+$("addSettingsCategory").onclick = () => openCategoryDialog();
+$("addEditorCategory").onclick = () => openCategoryDialog(void 0, editorEntry);
+function openCategoryDialog(category, entry = null) {
+  categoryBeingEdited = category;
+  categoryEditorEntry = entry;
+  $("categoryDialogTitle").textContent = category ? "Edit category" : "New category";
+  $("categoryName").value = category?.name ?? "";
+  $("categoryError").hidden = true;
+  categoryDialog.querySelectorAll('[name="categoryColor"]').forEach((input) => {
+    input.checked = input.value === category?.color;
+  });
+  categoryDialog.showModal();
+  $("categoryName").focus();
+}
+$("cancelCategory").onclick = () => categoryDialog.close();
+categoryDialog.addEventListener("cancel", (event) => {
+  if ($("saveCategory").disabled) event.preventDefault();
+});
+$("categoryForm").onsubmit = async (event) => {
+  event.preventDefault();
+  const save2 = $("saveCategory");
+  if (save2.disabled) return;
+  const cancel = $("cancelCategory");
+  const error = $("categoryError");
+  const edited = categoryBeingEdited;
+  const entry = categoryEditorEntry;
+  save2.disabled = cancel.disabled = true;
+  error.hidden = true;
+  try {
+    const category = await request("categories", "POST", {
+      id: edited?.id,
+      name: $("categoryName").value,
+      color: new FormData(event.currentTarget).get("categoryColor")
+    });
+    await sync();
+    if (entry === categoryEditorEntry && edited === categoryBeingEdited && categoryDialog.open) {
+      categoryDialog.close();
+      if (entry && $("editor").open && entry === editorEntry) {
+        setEditorCategory(category.id);
+        $("choose-category-" + category.id)?.focus();
+        editorChanged();
+      } else if (!entry) {
+        $("edit-category-" + category.id)?.focus();
+      }
+    }
+  } catch (failure) {
+    error.textContent = failure.message;
+    error.hidden = false;
+  } finally {
+    save2.disabled = cancel.disabled = false;
+  }
+};
 function showEditorOption(activeButton) {
   editorOptions.forEach((button) => {
     const open = button === activeButton;
@@ -1427,21 +1738,15 @@ function showEditorError(message, field, focus = true) {
   field.setAttribute("aria-describedby", error.id);
   if (focus) field.focus();
 }
-var editorSaveTimer;
-var editorSave;
-var savedEditorDraft;
+var submittedEditorDraft;
 var editorEntry;
-var closingEditor = false;
 var deletingExperiment = false;
-function scheduleEditorSave() {
-  clearEditorError();
-  if (!$("eid").value || closingEditor || deletingExperiment) return;
-  clearTimeout(editorSaveTimer);
-  $("editorSaveStatus").textContent = "Unsaved changes";
-  editorSaveTimer = setTimeout(() => autosaveEditor(), 500);
+function editorChanged() {
+  if ($("eid").value && !deletingExperiment) submitEditorEdit(false);
+  else clearEditorError();
 }
-editorForm.addEventListener("input", scheduleEditorSave);
-editorForm.addEventListener("change", scheduleEditorSave);
+editorForm.addEventListener("input", editorChanged);
+editorForm.addEventListener("change", editorChanged);
 var editorReturnFocus = null;
 function showEditorPage(open) {
   const editor = $("editor");
@@ -1450,17 +1755,28 @@ function showEditorPage(open) {
     editorForm.scrollTop = 0;
     $("editHeading").focus({ preventScroll: true });
   } else if (!open && editor.open) {
+    if (categoryDialog.open) categoryDialog.close();
     editor.close();
     const target = editorReturnFocus?.isConnected ? editorReturnFocus : $(editorReturnFocus?.id) || $("compose");
     target?.focus({ preventScroll: true });
   }
 }
 function closeEditor() {
-  if (!$("editor").open || closingEditor || deletingExperiment) return;
+  if (!$("editor").open || deletingExperiment || !finishEditor()) return;
   if (history.state?.experimentEditor) history.back();
-  else showEditorPage(false);
 }
-window.addEventListener("popstate", async () => {
+function finishEditor() {
+  if ($("eid").value && !submitEditorEdit(true)) return false;
+  showEditorPage(false);
+  return true;
+}
+window.addEventListener("popstate", () => {
+  if (!history.state?.experimentEditor && categoryDialog.open && categoryEditorEntry === editorEntry && $("editor").open) {
+    categoryDialog.close();
+    history.pushState(editorEntry, "", "#experiment-editor");
+    $("addEditorCategory").focus();
+    return;
+  }
   if (history.state?.experimentEditor) {
     if (!$("editor").open) {
       const { experimentId } = history.state;
@@ -1473,34 +1789,21 @@ window.addEventListener("popstate", async () => {
     }
     return;
   }
-  if (!$("editor").open || closingEditor || deletingExperiment) return;
-  closingEditor = true;
-  clearTimeout(editorSaveTimer);
-  try {
-    if ($("eid").value) {
-      while (editorSave || JSON.stringify(readEditor()) !== savedEditorDraft) {
-        if (!await autosaveEditor(true)) {
-          history.pushState(editorEntry, "", "#experiment-editor");
-          return;
-        }
-      }
-    }
-    showEditorPage(false);
-  } finally {
-    closingEditor = false;
+  if ($("editor").open && (deletingExperiment || !finishEditor())) {
+    history.pushState(editorEntry, "", "#experiment-editor");
   }
 });
 function edit(experiment, restore = false) {
-  clearTimeout(editorSaveTimer);
+  const failed = failedEdits.get(experiment?.id);
+  if (failed) experiment = failed.data;
   showEditorOption(null);
   $("deleteExperiment").hidden = !experiment;
   $("editHeading").textContent = experiment ? "Edit experiment" : "New experiment";
   $("saveExperiment").hidden = Boolean(experiment);
-  $("editorSaveStatus").hidden = !experiment;
-  $("editorSaveStatus").textContent = "";
   $("eid").value = experiment?.id || "";
   $("title").value = experiment?.title || "";
   $("description").value = experiment?.description || "";
+  setEditorCategory(experiment?.categoryId);
   $("mode").value = experiment?.mode || "fixed";
   renderTimes(experiment?.times?.length ? experiment.times : ["08:00"]);
   $("from").value = experiment?.from || "09:00";
@@ -1515,7 +1818,7 @@ function edit(experiment, restore = false) {
   chips("weeks", Array.from({ length: experiment?.cycle || 1 }, (_, index) => index + 1), experiment?.weeks || [1]);
   clearEditorError();
   mode();
-  savedEditorDraft = JSON.stringify(readEditor());
+  submittedEditorDraft = failed ? null : JSON.stringify(readEditor());
   editorReturnFocus = document.activeElement;
   editorEntry = {
     experimentEditor: true,
@@ -1529,12 +1832,11 @@ $("compose").onclick = () => edit();
 $("closeEditor").onclick = closeEditor;
 $("deleteExperiment").onclick = async () => {
   const experiment = state.experiments.find((item) => item.id === $("eid").value);
-  if (closingEditor || deletingExperiment || !experiment || !confirm("Delete " + experiment.title + "?")) return;
+  if (deletingExperiment || !experiment || !confirm("Delete " + experiment.title + "?")) return;
   deletingExperiment = true;
-  clearTimeout(editorSaveTimer);
   try {
-    await editorSave;
     await request("experiments/" + experiment.id, "DELETE");
+    failedEdits.delete(experiment.id);
     $("eid").value = "";
     await sync();
     notice("Experiment deleted.");
@@ -1555,6 +1857,7 @@ function readEditor() {
     id: $("eid").value || void 0,
     title: $("title").value.trim(),
     description: $("description").value.trim(),
+    categoryId: editorCategoryId || void 0,
     mode: $("mode").value,
     times: timeValues(),
     from: $("from").value,
@@ -1569,68 +1872,60 @@ function readEditor() {
     enabled: $("enabled").checked
   };
 }
-async function saveEditorData(data, focusErrors) {
-  clearEditorError();
+function validateEditor(data, focusErrors) {
   const invalid = [...editorForm.elements].find((field) => field.willValidate && !field.validity.valid);
   if (invalid) {
     const message = invalid.id === "title" ? "Enter an experiment name." : invalid.validationMessage;
-    showEditorError(message, invalid, focusErrors);
+    if (focusErrors) showEditorError(message, invalid);
     return false;
   }
-  let invalidField;
-  if (!data.title) invalidField = $("title");
-  else if (data.end && data.end < data.start) invalidField = $("end");
-  else if (!data.days.length) invalidField = $("days").querySelector("input");
-  else if (!data.weeks.length) invalidField = $("weeks").querySelector("input");
-  else if (data.mode === "fixed" && !data.times.length) invalidField = $("addTime");
-  else if (data.mode === "random" && $("to").valueAsNumber - $("from").valueAsNumber < (data.count - 1) * data.gap * 6e4) {
-    invalidField = $("to");
-  }
   try {
-    await request("experiments", "POST", data);
-    await sync();
+    validateExperiment(data, state.categories);
     return true;
   } catch (error) {
-    showEditorError(error.message, invalidField, focusErrors);
+    if (focusErrors) {
+      let field;
+      if (!data.title || data.title.length > 100) field = $("title");
+      else if (data.end && data.end < data.start) field = $("end");
+      else if (!data.days.length) field = $("days").querySelector("input");
+      else if (!data.weeks.length) field = $("weeks").querySelector("input");
+      else if (data.mode === "fixed" && !data.times.length) field = $("addTime");
+      else if (data.mode === "random" && $("to").valueAsNumber - $("from").valueAsNumber < (data.count - 1) * data.gap * 6e4) field = $("to");
+      showEditorError(error.message, field);
+    }
     return false;
   }
 }
-async function autosaveEditor(focusErrors = false) {
-  while (editorSave) await editorSave;
-  if (!$("eid").value || deletingExperiment || !$("editor").open) return false;
+function submitEditorEdit(focusErrors) {
+  clearEditorError();
   const data = readEditor();
+  if (!validateEditor(data, focusErrors)) return false;
   const draft = JSON.stringify(data);
-  const status = $("editorSaveStatus");
-  if (draft === savedEditorDraft) {
-    clearEditorError();
-    status.textContent = "Saved";
-    return true;
+  if (draft !== submittedEditorDraft) {
+    submittedEditorDraft = draft;
+    queueExperimentEdit(data);
   }
-  status.textContent = "Saving\u2026";
-  editorSave = saveEditorData(data, focusErrors).then((saved) => {
-    if (saved) savedEditorDraft = draft;
-    if (draft === JSON.stringify(readEditor())) status.textContent = saved ? "Saved" : "Changes not saved";
-    return saved;
-  }).finally(() => {
-    editorSave = null;
-  });
-  return editorSave;
+  return true;
 }
 editorForm.onsubmit = async (event) => {
   event.preventDefault();
   if ($("eid").value) {
-    clearTimeout(editorSaveTimer);
-    await autosaveEditor(true);
+    if (!deletingExperiment) submitEditorEdit(true);
     return;
   }
   const save2 = $("saveExperiment");
   if (save2.disabled) return;
+  clearEditorError();
+  const data = readEditor();
+  if (!validateEditor(data, true)) return;
   save2.disabled = true;
   try {
-    if (await saveEditorData(readEditor(), true)) {
-      closeEditor();
-      notice("Experiment saved.");
-    }
+    await request("experiments", "POST", data);
+    await sync();
+    closeEditor();
+    notice("Experiment saved.");
+  } catch (error) {
+    showEditorError(error.message);
   } finally {
     save2.disabled = false;
   }
@@ -1654,13 +1949,19 @@ $("zoneForm").onsubmit = async (e) => {
   }
 };
 $("refresh").onclick = () => sync().catch((e) => notice(e.message));
-$("export").onclick = () => {
-  const url = URL.createObjectURL(new Blob([JSON.stringify({ zone: state.zone, experiments: state.experiments, history: state.history }, null, 2)], { type: "application/json" }));
-  const a = elem("a");
-  a.href = url;
-  a.download = "lifelab-backup.json";
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1e3);
+$("export").onclick = async () => {
+  try {
+    const { zone, categories, experiments, history: history2 } = await request("state");
+    const backup = JSON.stringify({ zone, categories, experiments, history: history2 }, null, 2);
+    const url = URL.createObjectURL(new Blob([backup], { type: "application/json" }));
+    const link = elem("a");
+    link.href = url;
+    link.download = "lifelab-backup.json";
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1e3);
+  } catch (error) {
+    notice(error.message);
+  }
 };
 window.addEventListener("beforeinstallprompt", (e) => {
   e.preventDefault();
@@ -1686,7 +1987,7 @@ $("import").onchange = async (ev) => {
     if (!file) return;
     if (file.size > 2e6) throw Error("Backup is too large.");
     const data = JSON.parse(await file.text());
-    if (!confirm("Replace local experiments and history with this backup?")) return;
+    if (!confirm("Replace local experiments, categories, and history with this backup?")) return;
     await request("import", "POST", data);
     await sync();
     notice("Backup restored.");

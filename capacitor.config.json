@@ -1,1 +1,11 @@
-{"appId":"com.lifelab.personal","appName":"LifeLab","webDir":"www","backgroundColor":"#131313"}
+{
+  "appId": "com.lifelab.personal",
+  "appName": "LifeLab",
+  "webDir": "www",
+  "backgroundColor": "#131313",
+  "plugins": {
+    "SystemBars": {
+      "style": "DARK"
+    }
+  }
+}
