@@ -26,21 +26,29 @@ document.querySelectorAll('nav button').forEach(button => {
 let storedState;
 const pendingEdits = new Map();
 const failedEdits = new Map();
+const pendingReminderActions = new Map();
+const failedReminderActions = new Map();
 
-function updateExperimentView() {
+function updateView() {
   state = pendingEdits.size ? withPlan({...storedState, experiments: storedState.experiments.map(
     experiment => pendingEdits.get(experiment.id) ?? experiment
   )}) : storedState;
+  if (pendingReminderActions.size) {
+    const entries = [...pendingReminderActions.values()].map(action => action.entry).filter(Boolean);
+    state = {...state, history: [
+      ...entries, ...state.history.filter(entry => !pendingReminderActions.get(entry.id)?.entry)
+    ]};
+  }
 }
 
 async function sync() {
   storedState = await api('state');
-  updateExperimentView();
+  updateView();
   render();
 }
 
 function renderExperimentEdit() {
-  updateExperimentView();
+  updateView();
   const focusedId = document.activeElement?.id;
   renderReminders();
   renderExperiments();
@@ -57,7 +65,7 @@ function queueExperimentEdit(data) {
     )});
     if (pendingEdits.get(id) === data) {
       pendingEdits.delete(id);
-      updateExperimentView();
+      updateView();
     }
     if (reminders) watchReminderRefresh(reminders);
   }, error => {
@@ -87,25 +95,26 @@ function watchReminderRefresh(refresh) {
 
 function showBackgroundSaveError() {
   if (document.querySelector('dialog[open]')) return;
-  const failure = [...failedEdits.values()].find(edit => !edit.shown) ||
+  const failure = [...failedEdits.values(), ...failedReminderActions.values()].find(item => !item.shown) ||
     (reminderFailure?.shown ? null : reminderFailure);
   if (!failure) return;
   activeSaveFailure = failure;
   failure.shown = true;
-  const {data, error} = failure;
+  const {data, action, error} = failure;
   $('backgroundSaveTitle').textContent = data ? 'Experiment changes could not be saved' :
-    'Reminders could not be updated';
+    action ? 'Reminder status could not be saved' : 'Reminders could not be updated';
   $('backgroundSaveMessage').textContent = data ? data.title + ': ' + error.message :
-    'Your experiment was saved. ' + error.message;
+    action ? error.message : 'Your changes were saved. ' + error.message;
   $('reviewExperimentEdit').hidden = !data;
   backgroundSaveError.showModal();
 }
 
 $('dismissBackgroundSave').onclick = () => backgroundSaveError.close();
 $('retryBackgroundSave').onclick = () => {
-  const {data} = activeSaveFailure;
+  const {data, action} = activeSaveFailure;
   backgroundSaveError.close();
   if (data) queueExperimentEdit(data);
+  else if (action) markReminder(action.id, action.status);
   else watchReminderRefresh(refreshNotifications());
 };
 $('reviewExperimentEdit').onclick = () => {
@@ -358,19 +367,40 @@ function render() {
   renderExperiments();
   if (focusedId) $(focusedId)?.focus({preventScroll: true});
 }
-async function markReminder(id, status) {
+function markReminder(id, status) {
   const returnFocus = $('reminder-' + id)?.contains(document.activeElement);
-  await api('history', 'POST', {id, status});
+  const item = state.plan.find(reminder => reminder.id === id) || state.history.find(entry => entry.id === id);
+  const action = {id, status, entry: item && {...item, status, at: new Date().toISOString()}};
+
+  pendingReminderActions.set(id, action);
+  failedReminderActions.delete(id);
+  api('history', 'POST', {id, status}).then(({entry, reminders}) => {
+    storedState = {...storedState, history: [entry, ...storedState.history.filter(item => item.id !== id)]};
+    if (pendingReminderActions.get(id) === action) {
+      pendingReminderActions.delete(id);
+      updateView();
+      if (action.entry?.title !== entry.title || action.entry?.body !== entry.body) renderReminders();
+    }
+    watchReminderRefresh(reminders);
+  }, error => {
+    if (pendingReminderActions.get(id) !== action) return;
+    pendingReminderActions.delete(id);
+    failedReminderActions.set(id, {action, error});
+    updateView();
+    renderReminders();
+    showBackgroundSaveError();
+  });
+
   openReminders.delete(id);
-  await sync();
+  updateView();
+  renderReminders();
   if (returnFocus) {
     const target = $('expand-' + id) || $('today').querySelector('[data-filter][aria-pressed="true"]');
     target.focus({preventScroll: true});
   }
-  notice(status === 'done' ? 'Reminder completed.' : 'Reminder skipped.');
 }
 
-async function consumeAction(){const q=new URLSearchParams(location.search),id=q.get('reminder'),action=q.get('action');if(id&&['done','skipped'].includes(action)){try{await markReminder(id,action);}catch(e){notice(e.message);}history.replaceState({},'','/');}}
+function consumeAction(){const q=new URLSearchParams(location.search),id=q.get('reminder'),action=q.get('action');if(id&&['done','skipped'].includes(action)){markReminder(id,action);history.replaceState({},'','/');}}
 const dayNames=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];function chips(id,values,selected,names){const box=$(id);box.replaceChildren();for(const v of values){let label=elem('label'),input=elem('input');input.type='checkbox';input.value=v;input.checked=selected.includes(v);label.append(input,document.createTextNode(names?names[v]:String(v)));box.append(label);}}
 function selected(id){return [...$(id).querySelectorAll('input:checked')].map(x=>Number(x.value));}
 function timeValues(){return [...$('times').querySelectorAll('input')].map(input=>input.value);}
@@ -837,7 +867,7 @@ async function start() {
     tab(history.state.returnTab || 'today');
     edit(state.experiments.find(experiment => experiment.id === history.state.experimentId), true);
   }
-  await setupNotifications();
-  await consumeAction();
+  consumeAction();
+  await setupNotifications(markReminder);
 }
 start().catch(error => notice(error.message));

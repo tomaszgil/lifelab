@@ -78,7 +78,20 @@ if (path === 'categories' && method === 'POST') {
 if(path==='settings'){localParts(new Date(),data.zone);db.zone=data.zone;}
 else if(path==='experiments'){const e=validateExperiment({...data,id:data.id||crypto.randomUUID()},db.categories);const idx=db.experiments.findIndex(x=>x.id===e.id);if(idx<0)db.experiments.push(e);else db.experiments[idx]=e;}
 else if(path.startsWith('experiments/')&&method==='DELETE')db.experiments=db.experiments.filter(e=>e.id!==path.split('/')[1]);
-else if(path==='history'){if(!['done','skipped'].includes(data.status))throw Error('Invalid status');const date=data.id.split(':')[1];const now=localParts(new Date(date+'T12:00Z'),db.zone);const item=db.experiments.flatMap(e=>plan(e,date,now.day)).find(p=>p.id===data.id)||db.history.find(p=>p.id===data.id);if(!item)throw Error('Reminder not found');db.history=db.history.filter(h=>h.id!==data.id);db.history.unshift({...item,status:data.status,at:new Date().toISOString()});}
+else if (path === 'history') {
+  const {id, status} = data;
+  if (!['done', 'skipped'].includes(status)) throw Error('Invalid status');
+  const [experimentId, date] = id.split(':');
+  const experiment = db.experiments.find(item => item.id === experimentId);
+  const day = new Date(date + 'T12:00:00Z').getUTCDay();
+  const item = (experiment && plan(experiment, date, day).find(reminder => reminder.id === id)) ||
+    db.history.find(entry => entry.id === id);
+  if (!item) throw Error('Reminder not found');
+  const entry = {...item, status, at: new Date().toISOString()};
+  db.history = [entry, ...db.history.filter(item => item.id !== id)];
+  await save(db);
+  return {entry, reminders: refreshNotifications()};
+}
 else if(path==='notifications')db.notifications=data.enabled;
 else if(path==='import'){if(!Array.isArray(data.experiments)||!Array.isArray(data.history))throw Error('Invalid backup');localParts(new Date(),data.zone);const categories=importCategories(data.categories);const experiments=data.experiments.map(e=>{if(typeof e.id!=='string'||!e.id||e.id.includes(':'))throw Error('Invalid experiment ID');return validateExperiment(e,categories);});const history=data.history.map(h=>{if(typeof h.id!=='string'||typeof h.title!=='string'||typeof h.body!=='string'||typeof h.date!=='string'||typeof h.time!=='string'||!['done','skipped','sent','failed'].includes(h.status))throw Error('Invalid history');return h;});db={...db,zone:data.zone,categories,experiments,history};}
 else throw Error('Unknown local operation');

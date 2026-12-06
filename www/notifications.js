@@ -4,7 +4,19 @@ import {load,request} from './storage.js';
 import {plan,localParts,dateNum} from './schedule.mjs';
 const native=()=>Capacitor.isNativePlatform();
 export function zonedDate(date,minute,zone){let stamp=Date.parse(date+'T00:00Z')+minute*60000;for(let i=0;i<4;i++){const p=localParts(new Date(stamp),zone);const delta=(dateNum(date)-dateNum(p.date))*86400000+(minute-p.minute)*60000;if(!delta)return new Date(stamp);stamp+=delta;}return null;}
-export async function setupNotifications(){if(!native())return;await N.registerActionTypes({types:[{id:'PROMPT',actions:[{id:'done',title:'Done'},{id:'skipped',title:'Skip'}]}]});await N.addListener('localNotificationActionPerformed',async e=>{if(['done','skipped'].includes(e.actionId)){await request('history','POST',{id:e.notification.extra.reminderId,status:e.actionId});document.dispatchEvent(new Event('visibilitychange'));}});await refreshNotifications();}
+export async function setupNotifications(onReminderAction) {
+  if (!native()) return;
+  await N.addListener('localNotificationActionPerformed', ({actionId, notification}) => {
+    const id = notification?.extra?.reminderId;
+    if (typeof id === 'string' && id && ['done', 'skipped'].includes(actionId)) {
+      onReminderAction(id, actionId);
+    }
+  });
+  await N.registerActionTypes({
+    types: [{id: 'PROMPT', actions: [{id: 'done', title: 'Done'}, {id: 'skipped', title: 'Skip'}]}],
+  });
+  await refreshNotifications();
+}
 
 let refreshQueue = Promise.resolve();
 let queuedRefresh;
